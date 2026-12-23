@@ -278,7 +278,7 @@ PV.BASE_ROLES = ['exec','admin','engineer','supervisor','viewer','tech','cprep',
 
 function effRole(r){ var x = ROLES[r]; return (x && x.custom && x.base) ? x.base : r; }
 
-PV.ONLY_NAV = { 'كاميرات المتابعة':['map', 'mcam', 'mcamap'] };
+PV.ONLY_NAV = { 'كاميرات المتابعة':['home', 'map', 'mcam', 'mcamap'] };
 
 PV.ONLY_TEST = { 'كاميرات المتابعة':function(x){ return taxOf(x).g === 'كاميرات المتابعة'; } };
 function onlyPass(x, o){ return o.some(function(k){ var f = PV.ONLY_TEST[k]; return f ? f(x) : taxOf(x).t === k; }); }

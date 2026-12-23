@@ -113,12 +113,13 @@ function insSave(draft){
   if (!draft && typeof chSystem === 'function') chSystem(s.id, (keepRev ? 'تجهيزة جديدة' : insStatusIs(FORM.status, 'قيد التركيب') ? 'بدأ التركيب' : insStatusIs(FORM.status, 'متعذّر') ? 'تعذّر التركيب' : 'اكتمل التركيب') + ' — ' + (STATE.meta.name || '') + ' \u00b7 ' + Object.keys(used).map(function(k){ var sn2 = (FORM.serials || {})[k]; return itemName(k) + ' \u00d7' + nm(used[k]) + (sn2 ? ' (' + sn2 + ')' : ''); }).join('، ') + ' \u00b7 ' + nm(Object.keys(FORM.photos).length) + ' ' + t('صورة'), '');
   if (!draft) stepDone('install', s.id, nm(n) + ' ' + t('قطعة'), formPts());
   toast(draft ? t('حُفظت مسودّة') : (t('تركيب حُفظ — بانتظار التدقيق')));
-  formReset();
+  formReset(); CUR = PV.FM_BACK || 'home';
   render();
 }
 
 function formGo(id, why){
   id = String(id || '');
+  if (CUR !== 'forms' && CUR !== 'svForm' && CUR !== 'insForm') PV.FM_BACK = CUR === 'site' ? 'map' : CUR;
   if (FORM.site && FORM.site !== id){
     var n = Object.keys(FORM.photos || {}).length;
     if (typeof svDraftClear === 'function') svDraftClear();
@@ -145,7 +146,7 @@ function svCopyFrom(id){
 
 function formReset(){
   FORM.mount = FORM.power = FORM.height = FORM.cable = FORM.note = FORM.prefix = '';
-  FORM.chals = []; FORM.photos = {}; FORM.parts = {}; FORM.serials = {};
+  FORM.chals = []; FORM.photos = {}; FORM.parts = {}; FORM.serials = {}; FORM._kit = 0; FORM.why = '';
   FORM.status = ''; FORM.access = 'تم الوصول'; FORM._pre47 = ''; FORM._pre47msg = '';
   SV_EXTRA_KEYS.forEach(function(k){ FORM[k] = ''; });
 }

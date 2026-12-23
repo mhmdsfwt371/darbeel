@@ -36,7 +36,7 @@ function viewAsStart(uid){
   ROLE = u.role; STATE.meta.role = u.role; STATE.meta.name = u.name; STATE.meta.uid = u.uid;
   if (typeof DB === 'object' && DB.memoReset) DB.memoReset();
   var s = document.getElementById('vaSheet'); if (s) s.remove();
-  CUR = seesPage('mywork') ? 'mywork' : (seesPage('mfu') ? 'mfu' : 'map');
+  CUR = 'home';
   viewAsBanner(); var nav = document.getElementById('nav'); if (nav) nav.innerHTML = navHtml(); render();
   toast(t('تعرض الآن كـ') + ' ' + u.name);
   return true;

@@ -25,7 +25,6 @@ function hrmFormCard(){
       + '<div class="field"><label>' + esc(t('عدد المداخل')) + '</label><input type="number" min="1" max="' + PV.HRM_MAX + '" step="1" inputmode="numeric" data-form="hrm_n" value="' + esc(FORM.hrm_n == null ? '' : FORM.hrm_n) + '">'
       +   '<p class="hint">' + esc(t('كل مدخل تغطيه منظومة قراءة — اكتب العدد فتظهر مقاسات كل مدخل')) + '</p></div>'
       + rows
-      + svSel('fit','هل الموقع مناسب للتركيب؟', PV.SV_FIT)
       + '</div>');
 }
 

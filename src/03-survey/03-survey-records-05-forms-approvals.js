@@ -128,13 +128,6 @@ function formSite(){
   return (FORM.site && siteFind(FORM.site)) || null;
 }
 
-function formPickHtml(kind){
-  var me = STATE.meta.name || '', T = STATE.tasks || {}, mine = [];
-  Object.keys(T).forEach(function(k){ var x = T[k]; if (!x || x.status === 'معتمد' || x.to !== me) return; if (kind === 'install' ? x.kind === 'install' : x.kind !== 'install') mine.push(x); });
-  var rows = mine.slice(0, 40).map(function(x){ var s = siteFind(x.site); if (!s) return ''; return btn((kind === 'install' ? '\u{1F527} ' : '\u{1F50D} ') + siteKey(s) + ' \u00b7 ' + s.name, 'chip', kind === 'install' ? ' data-insform="' + esc(s.id) + '"' : ' data-form="' + esc(s.id) + '"'); }).join('');
-  return alertBox('warn', t('لم تُختر نقطة — اختر النقطة أوّلًا: من الخريطة (اضغطها ثم «نموذج') + ' ' + t(kind === 'install' ? 'التركيب' : 'المسح') + '»)، ' + t('أو من «مهامي»، أو من القائمة تحت. لا يُحفَظ نموذج بلا نقطته.'))
-    + (rows ? card(t('نقاطي المسندة'), '<div class="chips">' + rows + '</div>') : '');
-}
 
 PV.SV_FIT = ['','مناسب','مناسب بتعديل','غير مناسب'];
 PV.SV_CIVIL = ['','لا','نعم — حفر وقواعد','نعم — تثبيت حديدي فقط'];

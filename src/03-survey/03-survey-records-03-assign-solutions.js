@@ -298,7 +298,7 @@ function asnSheetTail(L, view){
     + '<div class="actions" style="margin-top:12px">'
     +   btn(ASN_MODE === 'team'
             ? (t('وزّع') + ' ' + nm(SEL_N) + ' ' + t('نقطة على الفريق'))
-            : (have ? (t('حدّث') + ' \u2190 ' + nm(SEL_N) + ' ' + t('نقطة'))
+            : (have && PV.ASN_BASE.length ? (t('حدّث') + ' \u2190 ' + nm(SEL_N) + ' ' + t('نقطة'))
                     : (t('أسند') + ' ' + nm(SEL_N) + ' ' + t('نقطة'))),
             'btn-primary',' data-asngo="1"')
     +   (have ? btn('افتح على ما لديه','btn-secondary',' data-asnload="1"') : '')

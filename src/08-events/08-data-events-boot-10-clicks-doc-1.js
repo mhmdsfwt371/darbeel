@@ -4,6 +4,7 @@ function onDocClick(e){
   if (supq){ if (e.preventDefault) e.preventDefault(); supRemove(); PV.SUP_POP = supq.getAttribute('data-supq'); var hostS = supq.closest('#content') || document.getElementById('content') || document.body; var tmpS = document.createElement('div'); tmpS.innerHTML = supPanel(supq.getAttribute('data-supq')); while (tmpS.firstChild) hostS.appendChild(tmpS.firstChild); return; }
   if (e.target.closest('[data-supclose]')){ PV.SUP_POP = ''; supRemove(); return; }
 
+  if (homeClick(e)) return;
   if (onDocClickPart1(e) !== CLICK_NEXT) return;
   if (onDocClickPart2(e) !== CLICK_NEXT) return;
   if (onDocClickPart3(e) !== CLICK_NEXT) return;

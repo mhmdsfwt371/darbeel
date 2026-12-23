@@ -67,7 +67,7 @@ function statsHistory(days){
 
 PV.LIVE_SMALL = []; PV.LIVE_TICK = null;
 
-PV.LIVE_WORK_PAGES = ['mfu','over','exec','now','req','survey','svappr','qa','disp','maintForm','reg','mine','mywork','sites','dis','inst','pace','map','co','plan','perf','ipc'];
+PV.LIVE_WORK_PAGES = ['home','mfu','over','exec','now','req','survey','svappr','qa','disp','maintForm','reg','mine','mywork','sites','dis','inst','pace','map','co','plan','perf','ipc'];
 function liveSmallStop(){
 
   PV.LIVE_SMALL.forEach(function(f){

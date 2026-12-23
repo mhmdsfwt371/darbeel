@@ -1,5 +1,5 @@
 /* Local backend: the same auth and document-store calls the app makes, served from this browser (IndexedDB) instead of a cloud project. Swap it for a real project by filling PV.FB_CFG. */
-PV.LOCAL_DB = { name:'darbeel-db', store:'cols', seedVer:1 };
+PV.LOCAL_DB = { name:'darbeel-db', store:'cols', seedVer:2 };
 var LDB = (function(){
   var cols = {}, users = {}, subs = [], idb = null, dirty = {}, timer = null, opened = null;
   function copy(v){ return v === undefined ? undefined : (v === null || typeof v !== 'object') ? v : JSON.parse(JSON.stringify(v)); }

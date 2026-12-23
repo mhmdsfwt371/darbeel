@@ -487,7 +487,7 @@ PAGE.survey = { m:'الميدان', t:'متابعة العمل الميداني'
     return stats([['بلاغات', N(NCRS.length)],
                   ['مفتوحة', N(open.length), open.length ? 'wrn' : 'ok'],
                   ['مغلقة', N(NCRS.length - open.length), 'ok'],
-                  ['متوسط الإغلاق', NCRS.length ? N(3) + ' ' + t('يوم') : '—']])
+                  ['متوسط الإغلاق', (function(){ var C = NCRS.filter(function(x){ return x.st === 'مغلق' && +x.closeAt && +x.at; }); return C.length ? N(Math.max(1, Math.round(C.reduce(function(a, x){ return a + (x.closeAt - x.at); }, 0) / C.length / 864e5))) + ' ' + t('يوم') : '—'; })()]])
 
       + (may('edit') ? card('بلاغ جديد',
           '<div class="grid cols-3">'
@@ -971,7 +971,7 @@ function svaClean(rows){
     if (r.review === 'revisit') return false;
     var ex = typeof execStatusMemo === 'function' && typeof execLabelOf === 'function' ? execLabelOf(execStatusMemo(site)) : '';
     if (!execIsNone(ex)) return false;
-    if (r.suit && r.suit !== 'مناسب') return false;
+    if (r.fit !== 'مناسب') return false;
     return (typeof svqPhotoCount === 'function' ? svqPhotoCount(x.id) : 0) >= 2;
   });
 }

@@ -36,6 +36,7 @@ var CORE = {
 
   applyDoc: function(kind, id, v){
     if (!STATE[kind]) STATE[kind] = {};
+    var qn = STATE.queue || []; if (qn.length && qn.length < 300 && !(v && v.deleted)) for (var qx = 0; qx < qn.length; qx++) if (qn[qx].kind === kind && qn[qx].id === id && qn[qx].v && qn[qx].v.deleted) return false;
 
     if (kind === 'tasks' && typeof TK_IX !== 'undefined') TK_IX = null;
     if (kind === 'newsites' && typeof propIs === 'function' && (propIs(v) || (v && v.rejected))) propKeep(v);    if (v && v.deleted){ delete STATE[kind][id]; if (kind === 'newsites' && typeof siteDropLocal === 'function') siteDropLocal(id); return false; }
@@ -723,7 +724,7 @@ var FB = {
   pullStatic2: function(){
     if (!FB.ready || !FB.db) return Promise.resolve(false);
 
-    var office = rankOf(ROLE) >= rankOf('supervisor') || effRole(ROLE) === 'exec';
+    var office = rankOf(ROLE) >= rankOf('supervisor') || effRole(ROLE) === 'exec', shop = office || /^(store|buyer|acct|cprep|casm)$/.test(effRole(ROLE)), till = function(){ return pmGet('purchases', 'r', ROLE); };
     return Promise.resolve().then(function(){
 
       if (false && rankOf(ROLE) > 30){
@@ -776,7 +777,7 @@ var FB = {
         if (!STATE.diss) STATE.diss = {};
         sn.forEach(function(d){ STATE.diss[d.id] = d.data(); });
       }, function(e){ softErr('سحب سجلات الفك', e, 'تعذّر سحب سجلات الفك — أداء الفك قد يظهر ناقصًا'); }, {});
-      FB.feed('inventory', function(){ return office; }, function(){ return DB.col('inventory').limit(3000); }, function(sn, full){
+      FB.feed('inventory', function(){ return shop; }, function(){ return DB.col('inventory').limit(3000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         if (full || !STATE.movesIx) STATE.movesIx = {}; else (STATE.moves || []).forEach(function(m){ if (m && m.id && !STATE.movesIx[m.id]) STATE.movesIx[m.id] = m; });
         sn.forEach(function(d){ STATE.movesIx[d.id] = d.data(); });
@@ -788,7 +789,7 @@ var FB = {
         STATE.bonus = {};
         sn.forEach(function(d){ STATE.bonus[d.id] = d.data(); });
       }, function(e){ softErr('سحب نقاط الزيادة', e, 'تعذّر سحب نقاط الزيادة — قد تظهر ناقصة'); }, {});
-      FB.feed('workreqs', function(){ return office; }, function(){ return DB.col('workreqs').limit(3000); }, function(sn, full){
+      FB.feed('workreqs', function(){ return shop; }, function(){ return DB.col('workreqs').limit(3000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         if (full) STATE.workReqs = {};
         sn.forEach(function(d){ STATE.workReqs[d.id] = d.data(); });
@@ -910,6 +911,7 @@ var FB = {
         FB.readCount = (FB.readCount || 0) + doc.size;
         if (doc && doc.exists) CFG.perms = doc.data();
         PV.PM_AT = Date.now();
+        if (FB.FEEDS.purchases && FB.FEEDS.purchases.gate() && !(STATE.meta.pullAt || {})['feed:purchases']){ PV.FEED_AT.purchases = 0; FB.refeed(['purchases']); }
       }, function(e){ softErr('سحب مصفوفة الصلاحيات', e, ''); });
 
       FB.sdoc('roles', function(doc){
@@ -926,7 +928,7 @@ var FB = {
 
       FB.pullFeeds({ boot:true });
 
-      FB.feed('purchases', function(){ return office; }, function(){ return DB.col('purchases').limit(3000); }, function(sn, full){
+      FB.feed('purchases', till, function(){ return DB.col('purchases').limit(3000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         if (!STATE.buys) STATE.buys = {};
         sn.forEach(function(d){ STATE.buys[d.id] = d.data(); });
@@ -944,7 +946,7 @@ var FB = {
         sn.forEach(function(d){ STATE.vehAsn[d.id] = d.data(); });
       }, function(e){ softErr('سحب إسناد السيارات', e, 'تعذّر سحب عهدة السيارات'); }, {});
 
-      FB.feed('ships', function(){ return office; }, function(){ return DB.col('ships').limit(1000); }, function(sn, full){
+      FB.feed('ships', function(){ return shop; }, function(){ return DB.col('ships').limit(1000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         if (!STATE.ships) STATE.ships = {};
         sn.forEach(function(d){ STATE.ships[d.id] = d.data(); });

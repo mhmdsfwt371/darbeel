@@ -40,7 +40,6 @@ PAGE.mywork = { m:'الميدان', t:'شغلي',
     var doneToday = (e.days && e.days[day]) || 0;
 
     return myQueueCard()
-      + attMyCard()
       + routeCard()
       + stats([['مُسند إلي', N(mine.length), mine.length ? 'wrn' : 'ok', dsList('mw|mine', 'مُسند إلي', dsTaskRows(mine), PV.DS_TASK_HEAD)],
                   ['أنجزت اليوم', N(doneToday), 'ok'],
@@ -223,11 +222,10 @@ PAGE.mywork = { m:'الميدان', t:'شغلي',
           meter('الشهري', S.month, S.tgtM)
           + meter('الأسبوعي', S.week, cfgWk(S.tgtM))) : '')
       + cardFlush('مهام الفريق',
-          '<p class="hint" style="padding:16px;text-align:center;margin:0">' + esc(t('لا مهام مفتوحة من نوع') + ' ' + (K ? t(K.n) : t('كل الأنواع')) + '.')    + '</p>',
-          btn('⬇ تقرير فريقي','btn-quiet btn-sm disabled', ' disabled title="'+ esc(t('يحتاج قائمة مهامٍ فرديةً — غير مبنيةٍ بعد. الإجماليّات أعلاه حقيقية وتُقرأ الآن.')) + '"'))
+          '<p class="hint" style="padding:16px;text-align:center;margin:0">' + esc(t('لا مهام مفتوحة من نوع') + ' ' + (K ? t(K.n) : t('كل الأنواع')) + '.')    + '</p>')
       + card('دورة المهمة', flow(['مطلوب','قيد التنفيذ','منفّذ','معتمد'], 0)
         + '<p class="hint">' + esc(t('المهمة لا تُحتسب نقاطًا حتى يعتمدها المهندس — والإعادة تردّها بحالة «مُعاد» مع سبب.')) + '</p>');})();
-    return head + attMyCard() + fieldHelperCard() + routeCard()
+    return head + routeCard()
 
       + (function(){
           var W = wtMine(); if (!W.length) return '';
@@ -295,8 +293,7 @@ PAGE.mywork = { m:'الميدان', t:'شغلي',
                 + (rest > 0 ? '<div style="padding:8px 12px;text-align:center">' + btn('\u2B07 ' + t('اعرض المزيد') + ' (' + nm(Math.min(50, rest)) + ' ' + t('من') + ' ' + nm(rest) + ')', 'btn-quiet btn-sm', ' data-mywmore="' + esc(sp) + '"') + '</div>' : ''));
             }).join('')
           : card('لا إسناداتٍ مفتوحة', '<p class="hint" style="text-align:center;margin:0">'
-              + esc(t('أسند نقاطًا للمشرفين من الخريطة أو «توزيع الفرق» فتظهر هنا بمشرفها وحالتها.')) + '</p>'))
-        + '<p class="hint">' + esc(t('الدورة: يُسنِد المهندس ← يزور المشرف ويحفظ ← تظهر في «اعتماد الزيارات» ← يعتمدها المهندس أو يردُّها «تحتاج زيارةً أخرى» فتعود إلى مهام المشرف بسبب الرد.')) + '</p>';
+              + esc(t('أسند نقاطًا للمشرفين من الخريطة أو «توزيع الفرق» فتظهر هنا بمشرفها وحالتها.')) + '</p>'));
     }
     var mine = [];
     Object.keys(STATE.tasks).forEach(function(k){
@@ -339,8 +336,7 @@ PAGE.mywork = { m:'الميدان', t:'شغلي',
             '<p class="hint" style="text-align:center;margin:0">'
             + esc(t('لا مهام مسندة إليك — يُسندها المشرف من طلبات الزيارة.')) + '</p>',
             btn('\u2753 ' + t('كيف تسير الدورة؟'),'btn-quiet btn-sm',' data-p="wf"')))
-      + card('دورة مهمتك', flow(['مُسندة إليك','نفّذتها وحفظت','بانتظار الاعتماد','معتمدة'], 0)
-        + '<p class="hint">' + esc(t('نقاطُك لا تُحسَب إلا بعد أن يعتمد المهندس ما نفّذته — وإذا أعادها «تحتاج زيارةً أخرى» ترجع إلى قائمتك ومعها سبب الإعادة.')) + '</p>');})();
+      + (isFieldRole(ROLE) ? '<details class="xbar"><summary>' + esc(t('أدوات الميدان')) + '</summary>' + fieldHelperCard() + '</details>' : '');})();
   }};
 ;
 

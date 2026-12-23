@@ -81,7 +81,7 @@ function goPage(id){
   if (id !== 'map' && typeof POP_OPEN !== 'undefined' && POP_OPEN) POP_OPEN = false;
   if (CUR !== id){ try { var dh = document.documentElement; dh.classList.remove('ds-enter'); void dh.offsetWidth; dh.classList.add('ds-enter'); clearTimeout(goPage.dsT); goPage.dsT = setTimeout(function(){ dh.classList.remove('ds-enter'); }, 800); } catch (eDS){ PV.DS_ERR = eDS; } }
   if (CUR !== id) PV.DS_REV = 1;
-  CUR = id;
+  backMark(id); CUR = id;
   try { pageTick(id); } catch (e){ if (typeof softErr === 'function') softErr('pageTick', e, ''); }
   try { boxNote('pg', id); } catch (e){ PV.BOX_ERR = e; }
 }
@@ -111,7 +111,7 @@ function pageTick(id){
   if (Object.keys(u.n).length > 60) return;
   try { lsSet('drb14.pg', JSON.stringify(u)); } catch (e){  PV.PG_USE.noStore = 1; }
 }
-function seesRaw(id){ var n = R().nav; var cap = PAGE_CAP[id]; if (cap && !may(cap)) return false;
+function seesRaw(id){ if (id === 'home') return true; var n = R().nav; var cap = PAGE_CAP[id]; if (cap && !may(cap)) return false;
   return n === '*' || n.indexOf(id) > -1;
 }
 function seesPage(id){

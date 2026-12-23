@@ -88,7 +88,7 @@ function render0(force){
     perfNote('r', T_R1);
     try { vitPage(CUR, T_R1); } catch (e){ VIT.err = 1; }
   }, 0);
-  lsSet('drb14.page', JSON.stringify({ cur:CUR, tab:TABS[CUR] ? PTAB[CUR] : '' }));
+  lsSet('drb14.page', JSON.stringify({ at:Date.now(), cur:CUR, tab:TABS[CUR] ? PTAB[CUR] : '' }));
   scrollGrab();
 
   var pwOld = document.getElementById('pwWrap');
@@ -246,7 +246,7 @@ function render0Tail(wasCur, p, pl, wasTab){
   PG_KEEP = false;
 
   var head = p.full ? '' : pageHead(p.m, p.t, pl,
-    (p.m === 'المتابعة' || may('exportAll'))
+    CUR !== 'home' && (p.m === 'المتابعة' || may('exportAll'))
       ? btn('تصدير','btn-secondary',' data-exp="1"')
 
         + btn('\u2B07','btn-secondary',' data-xlspage="1" title="' + esc(t('إكسل هذه الصفحة كاملةً — كل الجداول بكل الصفوف')) + '" aria-label="' + esc(t('إكسل هذه الصفحة كاملةً — كل الجداول بكل الصفوف')) + '"')
@@ -321,7 +321,7 @@ function enterShell(){
   if (BOOT_GUARD.crashes){
     var bp = BOOT_GUARD.prev || {};
     sp = null;
-    if (BOOT_GUARD.crashes >= 2 && seesPage('mywork')) CUR = 'mywork';
+    if (BOOT_GUARD.crashes >= 2) CUR = 'home';
     var bmsg = 'توقّف مفاجئ في الإقلاع السابق — المرحلة: ' + (bp.stage || '؟') + ' · الصفحة: ' + (bp.page || '؟') + ' · المرّات: ' + BOOT_GUARD.crashes + ' · ' + appVer();
     try { logEventQuiet(bmsg); } catch (e){ LS_ERR = e; }
     try { setTimeout(function(){ try { logEvent(bmsg, ''); } catch (e2){ LS_ERR = e2; } }, 3000); } catch (e){ LS_ERR = e; }
@@ -331,7 +331,7 @@ function enterShell(){
     CUR = sp.cur;
     if (sp.tab && TABS[sp.cur]) PTAB[sp.cur] = sp.tab;
   }
-  try { if (fieldDayStart()){ CUR = 'mywork'; PTAB.mywork = 'mine'; } } catch (e){ LS_ERR = e; }
+  if (sp && (!sp.at || Date.now() - sp.at > 9e5)) CUR = 'home';
   setTimeout(function(){ try { if (typeof mayIntegEdit === 'function' && mayIntegEdit()) integStatusLoad(true); } catch (e){ LS_ERR = e; } }, 9000);
   setInterval(function(){ try { if (typeof mayIot === 'function' && mayIot() && !document.hidden) liveIotLoad(true); } catch (e){ LS_ERR = e; } }, 300000);
   setInterval(function(){ try { if (!document.hidden && navigator.onLine !== false && FB.ready && typeof FB.pullFeeds === 'function') FB.pullFeeds(); } catch (e){ LS_ERR = e; } }, 600000);

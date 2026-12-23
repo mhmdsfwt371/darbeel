@@ -119,8 +119,9 @@ function asnCommit(){
     add++;
   });
 
+  var opened = PV.ASN_BASE || [];
   had.forEach(function(id){
-    if (want.indexOf(id) > -1) return;
+    if (want.indexOf(id) > -1 || opened.indexOf(id) < 0) return;
     var tk = asnOf(id);
     if (tk && tk.to === to && tk.status === 'مطلوب'){ CORE.rm('tasks', tk.id); rm++; }
   });

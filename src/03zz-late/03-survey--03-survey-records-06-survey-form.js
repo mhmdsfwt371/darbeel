@@ -138,8 +138,8 @@ function svSave(next){
   svDraftClear();
   formReset();
   if (next){
-    var un = STATE.sites.filter(function(x){ return !STATE.recs[x.id]; })[0];
-    if (un) formGo(un.id);
-  }
+    var un = homeNext(s.id, 'visit');
+    if (un) formGo(un.x.site); else CUR = 'home';
+  } else CUR = PV.FM_BACK || 'home';
   render();
 }

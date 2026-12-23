@@ -101,6 +101,7 @@ function clickAPart1(e){
     for (var si = 0; si < SHEETS.length; si++){
       var sh = SHEETS[si];
       if (!sh.on()) continue;
+      if (!sh.pass && !document.querySelector(sh.sel)){ sh.off(); continue; }
       if (e.target.closest(sh.sel)) break;
       if (sh.btn && e.target.closest(sh.btn)) break;
       sh.off();

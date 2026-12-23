@@ -67,7 +67,7 @@ document.addEventListener('change', function(e){
   if (t0 && t0.hasAttribute && (t0.hasAttribute('data-expsg') || t0.hasAttribute('data-expst'))){ EXP.scope[t0.hasAttribute('data-expsg') ? 'g' : 't'] = t0.value; render(1); return; }
   var wdyF = t0 && t0.id ? ({ 'wdyMon':'mon', 'wdyDay':'day', 'wdyH1':'h1', 'wdyH2':'h2' })[t0.id] : '';
   if (wdyF){ WDY[wdyF] = (wdyF === 'h1' || wdyF === 'h2') ? +t0.value : t0.value; if (wdyF === 'mon') WDY.day = ''; WDY.pg = 1; render(1); return; }
-  if (t0 && t0.id === 'asnTo'){ ASN_TO = t0.value; render(1); return; }
+  if (t0 && t0.id === 'asnTo'){ ASN_TO = t0.value; PV.ASN_BASE = []; render(1); return; }
 
   if (t0 && t0.hasAttribute && t0.hasAttribute('data-tric')){
     var tp = document.getElementById('itP' + t0.getAttribute('data-tric')), op = t0.options[t0.selectedIndex];

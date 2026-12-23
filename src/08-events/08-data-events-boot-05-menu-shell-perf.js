@@ -1,6 +1,7 @@
 /* Menu and shell, scroll position kept across renders, measured performance and browser vitals, focus kept in fields. */
 /* The menu follows the project itself: plan, survey, supply, install, quality and handover, operate. */
 var NAV = [
+  { id:'home', icon:'', label:'اليوم', solo:true, field:true },
   { id:'map',  icon:'\u25C8', label:'الخريطة', solo:true, field:true },
   { g:'يومي', items:[['mywork','شغلي'],['wtask','المهام الأسبوعية'],['chat','المحادثات']] },
   { g:'التخطيط', step:1, items:[['plan','التخطيط والمخاطر'],['wbs','الخطة التفصيلية'],['org','التنظيم والسلامة'],['trials','التجارب']] },
@@ -44,7 +45,7 @@ function navHome(){
   var L = []; NAV.forEach(function(sec){ if (sec.solo) L.push(sec.id); else (sec.items || []).forEach(function(it){ L.push(it[0]); }); });
   return L.filter(function(k){ return typeof seesPage !== 'function' || seesPage(k); })[0] || 'acct';
 }
-var CUR = 'map';
+var CUR = 'home';
 PV.OPEN = {};
 
 var NAV_Q = '';
@@ -280,7 +281,7 @@ function focusBack(g){
 }
 
 /* Phone bar: the three screens this role opens most, and the menu, within thumb reach. */
-var MBAR = [['map', 'الخريطة', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4.5L15 7 9 4z"/><path d="M9 4v13.5M15 7v13.5"/>'],
+var MBAR = [['home', 'اليوم', '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>'], ['map', 'الخريطة', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4.5L15 7 9 4z"/><path d="M9 4v13.5M15 7v13.5"/>'],
   ['mywork', 'شغلي', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
   ['sites', 'المواقع', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'],
   ['mfu', 'المتابعة', '<path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-7"/>'],
@@ -290,7 +291,7 @@ var MBAR = [['map', 'الخريطة', '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.
   ['chat', 'المحادثات', '<path d="M4 5h16v11H9l-5 4z"/>']];
 function mbarHtml(){
   var ic = function(p){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
-  var L = MBAR.filter(function(m){ return seesPage(m[0]); }).slice(0, 4);
+  var L = MBAR.filter(function(m){ return seesPage(m[0]) && !(m[0] === 'mywork' && !isCrewRole(ROLE) && seesPage('sites')); }).slice(0, 4);
   return L.map(function(m){ var on = CUR === m[0]; return '<a href="#" data-p="' + m[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(m[2]) + '<span>' + esc(t(m[1])) + '</span></a>'; }).join('')
     + '<button type="button" data-nav>' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + '<span>' + esc(t('القائمة')) + '</span></button>';
 }

@@ -11,11 +11,6 @@ function svExtra(s){
 
   var h = '';
 
-  if (jmrFloorAsk(s)) h += card('موقع النقطة في المدرجات',
-      '<div class="grid cols-2">'
-      + svSel('jm_gate', 'مدخل أو مخرج', ['', 'مدخل', 'مخرج'])
-      + svSel('jm_floor', 'الدور', [''].concat(PV.FLOOR_NAMES), 'يظهر في اسم النقطة وفي تصفية الدور على الخريطة')
-      + '</div>');
 
   h += card('بيانات مسجّلة — راجعها',
       '<div class="pop-rows" style="margin:0">'
@@ -42,14 +37,6 @@ function svExtra(s){
       + '</div>'
       + '<p class="hint">' + esc(t('من ملفات المشروع — للقراءة فقط؛ واطلب تصحيحًا إن وجدت في الموقع غيرَها.')) + '</p>');
 
-  if (s.type === 'باب مسرح') h += hrmFormCard(); else
-  h += card('القياسات والصلاحية',
-      '<div class="grid cols-2">'
-      + svNum('len_m','الطول المتاح (متر)','طول المساحة الصالحة للتركيب')
-      + svNum('wid_m','العرض المتاح (متر)','الإطار القياسي يحتاج أربعة أمتار')
-      + svNum('hgt_m','الارتفاع المتاح (متر)','الإطار القياسي بارتفاع أربعة أمتار')
-      + svSel('fit','هل الموقع مناسب للتركيب؟', PV.SV_FIT)
-      + '</div>');
 
   if (isCamp) h += card('بيانات المجمع',
       '<div class="grid cols-2">'

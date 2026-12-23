@@ -228,7 +228,7 @@ function liveWatch(){
           else CORE.applyDoc('tasks', ch.doc.id, ch.doc.data());
         });
         statBump();
-        if (['map','sites','mywork'].indexOf(CUR) > -1) render();
+        if (['home','map','sites','mywork'].indexOf(CUR) > -1) render();
       }, function(e){
 
         softErr('الاستماع الحي', e, 'انقطع الاستماع الحي — المهام الجديدة قد تتأخّر');

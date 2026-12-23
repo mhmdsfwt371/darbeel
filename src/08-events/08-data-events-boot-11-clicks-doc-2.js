@@ -412,9 +412,8 @@ function onDocClickPart5(e){
   var ch = e.target.closest('[data-chal]');
   if (ch){
     var v = ch.getAttribute('data-chal'), i = FORM.chals.indexOf(v);
-    if (i > -1) FORM.chals.splice(i, 1); else FORM.chals.push(v);
-    ch.classList.toggle('on');
-    return;
+    if (i > -1) FORM.chals.splice(i, 1); else if (v === 'لا توجد تحديات') FORM.chals = [v]; else { FORM.chals = FORM.chals.filter(function(x){ return x !== 'لا توجد تحديات'; }); FORM.chals.push(v); }
+    render(1); return;
   }
   return CLICK_NEXT;
 }

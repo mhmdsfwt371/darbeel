@@ -248,9 +248,9 @@ function pageHead(eyebrow, title, lede, right){
     + '<h1>'+esc(t(title))+'</h1>'
     + (lede ? '<p class="lede">'+esc(t(lede))+'</p>' : '') + '</div>'
     + '<div class="head-acts">'
-    +   '<div class="pg-find"><input id="pgQ" type="search" dir="auto" value="' + esc(PG_Q) + '"'
+    +   (CUR === 'home' || (CUR === 'forms' && FORM.site && /^(sv|ins)Form$/.test(tabCur('forms'))) ? '' : '<div class="pg-find"><input id="pgQ" type="search" dir="auto" value="' + esc(PG_Q) + '"'
     +     ' placeholder="' + esc(t('ابحث في هذه الصفحة')) + '" aria-label="' + esc(t('ابحث في هذه الصفحة')) + '">'
-    +     '<span class="pg-find-n" id="pgQN"></span></div>'
+    +     '<span class="pg-find-n" id="pgQN"></span></div>')
     +   '<button type="button" class="btn btn-secondary btn-sm" data-help="1" '
     +     'aria-label="'+esc(t('ما هذه الصفحة؟'))+'" title="'+esc(t('ما هذه الصفحة؟'))+'">'+esc(t('؟'))+'</button>'
     +   (right !== undefined ? right
