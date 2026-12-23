@@ -1,0 +1,234 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isBoss(){ return request.auth != null
+        && request.auth.token.get('email', '') in ['admin@darbeel.local']; }
+    function uPath() { return /databases/$(db)/documents/users/$(request.auth.uid); }
+    function uHas()  { return request.auth != null && exists(uPath()); }
+    function uDoc()  { return get(uPath()).data; }
+    function ok()    { return isBoss() || (uHas() && uDoc().get('active', true) != false); }
+    function knownRole(r){ return r in ['exec', 'admin', 'engineer', 'dispatch', 'supervisor', 'viewer', 'tech', 'cprep', 'casm', 'cins', 'buyer', 'store', 'acct', 'helper', 'driver']; }
+    function rolesPath(){ return /databases/$(db)/documents/settings/roles; }
+    function customRole(r){
+      return exists(rolesPath()) ? get(rolesPath()).data.get('r', {}).get(r, {}) : {};
+    }
+    function docRole(){ return isBoss() ? 'admin' : (uHas() ? uDoc().get('role', 'tech') : 'none'); }
+    function role()  { return knownRole(docRole()) ? docRole() : customRole(docRole()).get('base', 'none'); }
+    function mgr()   { return ok() && role() in ['engineer', 'admin']; }
+    function field()  { return role() in ['tech', 'cprep', 'casm', 'cins', 'helper', 'driver']; }
+    function canW()   { return ok() && (role() in ['engineer', 'admin', 'supervisor', 'buyer', 'store', 'acct'] || field()); }
+    function viewer() { return ok() && role() in ['viewer', 'exec']; }
+    function briefOnly() { return ok() && role() == 'viewer' && resource != null
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bst', 'brief', 'briefBy', 'briefAt', '_at', '_by'])
+      && request.resource.data.get('bst', '') in ['', 'تمام', 'تحد', 'ملاحظة']; }
+    function rnk(r) {
+      return r == 'exec' ? 110
+           : r == 'admin' ? 100
+           : r == 'engineer' ? 90
+           : r == 'dispatch' ? 80
+           : r == 'supervisor' ? 70
+           : r in ['cprep', 'casm', 'cins'] ? 50
+           : r == 'viewer' ? 10 : 30;
+    }
+    function myRank() { return knownRole(docRole()) ? rnk(role()) : customRole(docRole()).get('rank', rnk(role())); }
+    function pmPath(){ return /databases/$(db)/documents/settings/perms; }
+    function pmCell(col){
+      return exists(pmPath()) ? get(pmPath()).data.get('m', {}).get(col, {}).get(docRole(), {}) : {};
+    }
+    function pm(col, op, dflt){
+      return isBoss() || (ok() && (pmCell(col).get(op, null) == null ? dflt : pmCell(col)[op] == true));
+    }
+    match /maints/{id} {
+      allow read:  if pm('maints', 'r', ok());
+      allow create, update: if pm('maints', 'w', canW());
+      allow delete: if pm('maints', 'd', canW());
+    }
+    match /steps/{id} {
+      allow read:   if pm('steps', 'r', ok());
+      allow create: if pm('steps', 'w', canW());
+      allow update, delete: if false;
+    }
+    function canProv() { return ok() && myRank() >= 70; }
+    function invEmail(u) { return u.matches('.*@.*') ? u : (u + '@darbeel.local'); }
+    match /pcode/{id} {
+      allow read: if false;
+      allow create, update, delete: if mgr();
+    }
+    match /ghcfg/{id} {
+      allow read: if ok() && (role() == 'admin' || role() == 'exec');
+      allow write: if ok() && role() == 'admin';
+    }
+    match /provision/{id} {
+      allow read: if mgr() || (canProv() && resource.data.by == uDoc().name);
+      allow create, update: if (ok() && role() == 'admin')
+        || (canProv()
+            && request.resource.data.by == uDoc().name
+            && myRank() >= rnk(request.resource.data.get('role', 'tech')));
+      allow delete: if mgr();
+    }
+    match /att/{id} {
+      allow read: if ok();
+      allow create, update: if ok() && request.resource.data.uid == request.auth.uid
+                             && id == request.auth.uid + '_' + request.resource.data.day;
+      allow delete: if mgr();
+    }
+    match /pending/{id} {
+      allow get: if resource == null || resource.data.keys().hasOnly(
+        ['name','user','role','job','sup','dept','active','at','by','pending','jobLog']);
+      allow list: if mgr();
+      allow create, update: if mgr();
+      allow delete: if mgr()
+        || (request.auth != null
+            && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+            && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('user', '') == id);
+    }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || ok());
+      allow create, update: if pm('users', 'w', mgr())
+        || (request.auth.uid == uid && exists(uPath())
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange', 'pwAt', '_at', '_by'])
+            && request.resource.data.get('mustChange', false) == false)
+        || (request.auth.uid == uid
+            && !exists(uPath())
+            && (
+              (request.resource.data.role == 'tech'
+               && request.resource.data.get('active', true) == false)
+              || (request.resource.data.get('user', '') != ''
+                  && exists(/databases/$(db)/documents/pending/$(request.resource.data.user))
+                  && get(/databases/$(db)/documents/pending/$(request.resource.data.user)).data.get('role', 'tech')
+                     == request.resource.data.role
+                  && exists(/databases/$(db)/documents/pcode/$(request.resource.data.user))
+                  && get(/databases/$(db)/documents/pcode/$(request.resource.data.user)).data.get('code', '\u0000')
+                     == request.resource.data.get('code', '')
+                  && request.auth.token.get('email', '') == invEmail(request.resource.data.user))
+            ));
+      allow delete: if pm('users', 'd', mgr()) && request.auth.uid != uid
+                    && myRank() >= rnk(resource.data.get('role', 'tech'));
+    }
+    match /recs/{id} {
+      allow read: if pm('recs', 'r', ok());
+      allow create, update: if pm('recs', 'w', canW()) && (
+        pm('recs', 'a', mgr()) ||
+        (!('review' in request.resource.data) || request.resource.data.review != 'approved'))
+        && (request.resource.data.get('deleted', false) != true || pm('recs', 'd', mgr()));
+      allow update: if ok() && role() == 'viewer'
+        && resource.data.review == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['minReview', 'minBy', 'minAt', 'minNote', '_at', '_by'])
+        && request.resource.data.minReview in ['approved', 'returned'];
+      allow update: if briefOnly();  
+      allow delete: if pm('recs', 'd', mgr());
+    }
+    match /inss/{id} {
+      allow read: if pm('inss', 'r', ok());
+      allow create: if pm('inss', 'w', canW()) && request.resource.data.get('deleted', false) != true;  
+      allow update: if pm('inss', 'w', canW()) && (request.resource.data.get('deleted', false) != true || pm('inss', 'd', mgr())) && (
+        pm('inss', 'a', mgr()) ||
+        (request.resource.data.get('approved', false) != true &&
+        (request.resource.data.get('solution', null) == resource.data.get('solution', null) ||
+         !('solution' in request.resource.data) ||
+         !('status' in request.resource.data.solution) ||
+         request.resource.data.solution.status != 'معتمد'))
+      );
+      allow update: if briefOnly();  
+      allow delete: if pm('inss', 'd', mgr());
+    }
+    match /msgs/{id} {
+      allow read: if pm('msgs', 'r', ok());
+      allow create: if pm('msgs', 'w', canW()) && request.resource.data.get('deleted', false) != true;
+      allow update: if mgr() && request.resource.data.get('deleted', false) == true
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'delBy', 'delAt', '_by', '_at']);
+      allow delete: if false;
+    }
+    match /props/{id} { allow read: if pm('props', 'r', ok()); allow create, update: if pm('props', 'w', canW()); allow delete: if pm('props', 'd', mgr()); }
+    match /photos/{id} { allow read: if pm('photos', 'r', ok()); allow create, update: if pm('photos', 'w', canW()); allow delete: if pm('photos', 'd', mgr()); }
+    match /photoblobs/{id} { allow get: if pm('photos', 'r', ok()); allow list: if false; allow create, update: if pm('photos', 'w', canW()); allow delete: if false; }
+    match /tasks/{id} {
+      allow read: if pm('tasks', 'r', ok());
+      allow create, update: if pm('tasks', 'w', canW());
+      allow delete: if pm('tasks', 'd', mgr());
+    }
+    match /srvorders/{id} {
+      allow read: if pm('srvorders', 'r', ok());
+      allow create, update: if pm('srvorders', 'w', canW());
+      allow delete: if pm('srvorders', 'd', mgr());
+    }
+    match /hb/{id} { allow read: if pm('hb', 'r', ok()); allow create, update: if pm('hb', 'w', canW()); allow delete: if pm('hb', 'd', canW()); }
+    match /hbev/{id} { allow read: if pm('hbev', 'r', ok()); allow create: if pm('hbev', 'w', canW()); allow update, delete: if false; }
+    match /settings/pulse    { allow read: if ok(); allow create, update: if ok() && !viewer(); allow delete: if mgr(); }
+    match /settings/bridge   { allow read: if ok(); allow write: if false; }
+    match /iotlive/{camp}    { allow read: if ok(); allow write: if false; }
+    match /settings/integPub { allow read: if mgr(); }
+    match /integ/{name}      { allow read: if false; allow create, update, delete: if mgr() && name in ['contractorpro', 'darbeel']; }
+    match /settings/sysreport { allow read: if mgr() || (ok() && role() == 'exec'); allow write: if false; }
+    match /settings/pmo { allow read: if mgr() || (ok() && role() == 'exec'); allow write: if pm('settings', 'w', mgr()); }
+    match /settings/risks { allow read: if mgr() || (ok() && role() == 'exec'); allow write: if pm('settings', 'w', mgr()); }
+    match /settings/contacts { allow read: if !viewer() && pm('phones', 'r', canW()); allow write: if pm('phones', 'w', mgr()); }
+    match /settings/cotel    { allow read: if !viewer() && pm('phones', 'r', canW()); allow write: if pm('phones', 'w', mgr()); }
+    match /settings/wtask    { allow read: if ok(); allow write: if ok() && (myRank() >= 90 || role() == 'viewer'); }
+    match /settings/perms    { allow read: if ok(); allow write: if ok() && myRank() >= 90; }
+    match /settings/roles    { allow read: if ok(); allow write: if ok() && myRank() >= 90; }
+    match /settings/extApi { allow read: if mgr(); }
+    match /settings/cost { allow read: if mgr() || (ok() && role() == 'exec'); allow write: if false; }
+    match /settings/tafappr { allow read: if ok(); allow write: if ok() && (mgr() || role() == 'dispatch') && (resource == null ? request.resource.data.keys().hasOnly(['m', 'at', '_by', '_at']) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'at', '_by', '_at'])); }
+    match /settings/camappr { allow read: if ok(); allow write: if ok() && (mgr() || docRole() == 'c_mcam') && (resource == null ? request.resource.data.keys().hasOnly(['m', 'at', '_by', '_at']) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'at', '_by', '_at'])); }
+    match /settings/expo { allow read: if isBoss() || mgr() || (ok() && role() == 'exec'); allow write: if (isBoss() || mgr()) && (resource == null ? request.resource.data.keys().hasOnly(['url', 'devs', 'at', '_by', '_at']) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['url', 'devs', 'at', '_by', '_at'])); }  
+    match /settings/{id} {
+      allow read: if ok() && id != 'contacts' && id != 'cotel' && id != 'sysreport' && id != 'pmo' && id != 'extApi' && id != 'cost' && id != 'integPub' && id != 'expo' && id != 'risks';
+      allow write: if pm('settings', 'w', mgr()) && id != 'sysreport' && id != 'expo' && id != 'cost' && id != 'risks' && id != 'pmo';  
+    }
+    match /colist/{id} {
+      allow read: if pm('colist', 'r', ok());
+      allow write: if pm('colist', 'w', mgr());
+      allow create: if ok() && role() == 'supervisor'
+                    && request.resource.data.st == 'req';
+    }
+    match /events/{id} {
+      allow read:   if pm('events', 'r', ok());
+      allow create: if pm('events', 'w', canW()) || (ok() && role() == 'dispatch');  
+      allow update: if ok()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['_at', '_by']);
+      allow delete: if false;
+    }
+    match /stats/{day} { allow read: if pm('stats', 'r', ok()); allow create, update: if pm('stats', 'w', canW()); allow delete: if pm('stats', 'd', mgr()); }
+    match /dismantles/{id} { allow read: if pm('dismantles', 'r', ok()); allow create, update: if pm('dismantles', 'w', canW()); allow update: if briefOnly(); allow delete: if pm('dismantles', 'd', mgr()); }  
+    match /newsites/{id} { allow read: if pm('newsites', 'r', ok()); allow create: if pm('newsites', 'w', canW()) || (ok() && role() == 'viewer' && request.resource.data.get('origin', '') == 'authority' && request.resource.data.get('approved', true) == false) || (ok() && role() == 'dispatch' && request.resource.data.get('origin', '') == 'dispatch'); allow update: if pm('newsites', 'w', canW()); allow delete: if pm('newsites', 'd', mgr()); }
+    match /coreqs/{id} { allow read: if pm('coreqs', 'r', ok()); allow create: if pm('coreqs', 'w', canW()); allow update: if pm('coreqs', 'a', mgr()); allow delete: if pm('coreqs', 'd', mgr()); }
+    match /fixreqs/{id} { allow read: if pm('fixreqs', 'r', ok()); allow create: if pm('fixreqs', 'w', canW()); allow update: if pm('fixreqs', 'a', mgr()); allow delete: if pm('fixreqs', 'd', mgr()); }
+    function siteWriteOk(id){
+      let del = request.resource.data.get('deleted', false) == true;
+      let wasDel = resource != null && resource.data.get('deleted', false) == true;
+      let hid = request.resource.data.get('hidden', false) == true;
+      let wasHid = resource != null && resource.data.get('hidden', false) == true;
+      return wasDel ? (del && hid)
+           : del ? (role() in ['engineer', 'admin'] && !(exists(/databases/$(db)/documents/inss/$(id)) && get(/databases/$(db)/documents/inss/$(id)).data.get('status', '') == 'مُركّب'))
+           : !(hid && !wasHid && (exists(/databases/$(db)/documents/recs/$(id)) || exists(/databases/$(db)/documents/inss/$(id))));
+    }
+    match /sites/{id} { allow read: if pm('sites', 'r', ok()); allow create, update: if pm('sites', 'w', canW()) && (isBoss() || siteWriteOk(id)); allow delete: if false; }
+    match /ships/{id} { allow read: if pm('ships', 'r', ok()); allow create, update: if pm('ships', 'w', canW()); allow delete: if pm('ships', 'd', mgr()); }
+    match /vehicles/{id} { allow read: if pm('vehicles', 'r', ok()); allow create, update: if pm('vehicles', 'w', canW()); allow delete: if pm('vehicles', 'd', canW()); }
+    match /vehAsn/{id} { allow read: if pm('vehAsn', 'r', ok()); allow create, update: if pm('vehAsn', 'w', canW()); allow delete: if false; }
+    match /accounts/{id} { allow read: if pm('accounts', 'r', mgr()); allow create, update: if pm('accounts', 'w', mgr()); allow delete: if false; }
+    match /inventory/{id} { allow read: if pm('inventory', 'r', ok()); allow create, update: if pm('inventory', 'w', canW()); allow delete: if pm('inventory', 'd', mgr()); }
+    match /purchases/{id} { allow read: if pm('purchases', 'r', mgr()); allow create, update: if pm('purchases', 'w', mgr()); allow delete: if pm('purchases', 'd', mgr()); }
+    match /teams/{id} { allow read: if pm('teams', 'r', ok()); allow create, update: if pm('teams', 'w', canW()); allow delete: if pm('teams', 'd', mgr()); }
+    match /bonus/{id}    { allow read: if pm('bonus', 'r', ok());
+                            allow create, update: if pm('bonus', 'w', ok() && myRank() >= 90);
+                            allow delete: if pm('bonus', 'd', ok() && myRank() >= 90); }
+    match /workreqs/{id} { allow read: if pm('workreqs', 'r', ok()); allow create, update: if pm('workreqs', 'w', canW()); allow delete: if pm('workreqs', 'd', mgr()); }
+    match /baseline/{id} { allow read: if pm('baseline', 'r', ok()); allow create, update: if pm('baseline', 'w', mgr()); allow delete: if false; }
+    match /changes/{id} { allow read: if pm('changes', 'r', ok()); allow create: if pm('changes', 'w', canW()); allow update: if pm('changes', 'a', mgr()); allow delete: if false; }
+    match /hse/{id} { allow read: if pm('hse', 'r', ok()); allow create, update: if pm('hse', 'w', canW()); allow delete: if pm('hse', 'd', mgr()); }
+    match /ncr/{id} { allow read: if pm('ncr', 'r', ok()); allow create: if pm('ncr', 'w', canW()); allow update: if pm('ncr', 'a', mgr()); allow delete: if pm('ncr', 'd', mgr()); }
+    match /ipc/{id} { allow read: if pm('ipc', 'r', mgr() || viewer()); allow create, update: if pm('ipc', 'w', mgr()); allow delete: if false; }
+    match /presence/{uid} { allow read: if ok(); allow create, update: if ok() && request.auth.uid == uid; allow delete: if mgr(); }
+    match /bugs/{id} {
+      allow read:   if ok() && (myRank() >= 90 || resource.data.uid == request.auth.uid);
+      allow create: if ok();
+      allow update: if ok() && myRank() >= 90;
+      allow delete: if false;
+    }
+    match /misc/{id} { allow read, write: if false; }
+  }
+}

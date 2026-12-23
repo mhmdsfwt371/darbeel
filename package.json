@@ -1,0 +1,15 @@
+{
+  "name": "darbeel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Darbeel: field survey, installation and handover for projects with many parties. Source in src/, built into index.html and app-office.js.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check"
+  },
+  "devDependencies": {
+    "jsdom": "^24",
+    "acorn": "^8",
+    "terser": "5.51.2"
+  }
+}
