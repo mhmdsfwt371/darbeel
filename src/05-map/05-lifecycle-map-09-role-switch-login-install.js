@@ -97,7 +97,7 @@ function signOut(){
   try { if (typeof liveStop === 'function') liveStop(); } catch (e){ LS_ERR = e; }
   try { if (FB && FB.auth && FB.auth.signOut) FB.auth.signOut(); } catch (e){ LS_ERR = e; }
 
-  try { localStorage.removeItem('drb14.session'); } catch (e){ LS_ERR = e; }
+  try { LSP.removeItem('drb14.session'); } catch (e){ LS_ERR = e; }
   STATE.meta.uid = ''; STATE.meta.online = false;
   toast(t('خرجت — بياناتُك المحلية محفوظة'));
 
@@ -252,7 +252,7 @@ PV.LOGIN_CSS = `
 `;
 
 function lgRemembered(){
-  try { return localStorage.getItem('drb14.user') || ''; } catch (e){ return ''; }
+  try { return LSP.getItem('drb14.user') || ''; } catch (e){ return ''; }
 }
 
 function autoSignIn(){
@@ -326,7 +326,7 @@ function loginPaint(){
     + '<div class="box">'
     +   '<div class="lg"><div class="lgm"><img src="' + LOGO + '" alt="دربيل" width="380" height="133"></div><div>'
     +     '<h1>'+esc(t('دربيل'))+'</h1>'
-    +     '<div class="sub">'+esc(t('نظام متابعة تركيب قارئات الزوار'))+'</div></div></div>'
+    +     '<div class="sub">'+esc(prjGen() ? t(PV.PRJ.name) : t('إدارة مشاريع إنترنت الأشياء من الخطة إلى التقييم'))+'</div></div></div>'
     +   '<p class="cnt" id="lgCount">'+nm(0)+' / '+nm(siteStats().total)+' '+esc(t('نقطة'))+' · '+esc(t('قطاعات المشروع'))+'</p>'
     +   '<label for="lgU">'+esc(t('اسم المستخدم'))+'</label>'
     +   '<input id="lgU" dir="ltr" autocomplete="username" placeholder="admin">'
@@ -337,7 +337,7 @@ function loginPaint(){
     +     '<span>' + esc(t('تذكّرني على هذا الجهاز')) + '</span></label>'
     +   '<button type="button" class="go" id="lgGo">'+esc(t('دخول'))+'</button>'
 
-    +   (PV.FB_CFG.apiKey || !PV.DEMO_USERS ? '' : '<div class="lg-as"><b>' + esc(t('أو ادخل مباشرة بدور')) + '</b><div class="lg-roles" id="lgRoles">' + PV.DEMO_ENTRY.map(function(e){ return '<button type="button" data-as="' + e[0] + '"><span aria-hidden="true">' + e[2] + '</span>' + esc(t(e[1])) + '</button>'; }).join('') + '</div></div>')
+    +   (PV.FB_CFG.apiKey || !PV.DEMO_USERS ? '' : '<div class="lg-as"><b>' + esc(t('أو ادخل مباشرة بدور')) + '</b><div class="lg-roles" id="lgRoles">' + PV.DEMO_ENTRY.filter(function(e){ return !prjGen() || !/^(dispatch|cameras)$/.test(e[0]); }).map(function(e){ return '<button type="button" data-as="' + e[0] + '"><span aria-hidden="true">' + e[2] + '</span>' + esc(t(e[1])) + '</button>'; }).join('') + '</div></div>')
     +   '<div class="langs" id="lgLangs">'
     +     ['ar','en','ur'].map(function(l){
             return '<button type="button" data-l="'+l+'" class="'+(LANG===l?'on':'')+'">'+I18N[l].name+'</button>';
@@ -354,8 +354,8 @@ function loginPaint(){
 
     try {
 
-      if (rm && rm.checked) localStorage.setItem('drb14.user', u);
-      else localStorage.removeItem('drb14.user');
+      if (rm && rm.checked) LSP.setItem('drb14.user', u);
+      else LSP.removeItem('drb14.user');
     } catch (e){ LS_ERR = e; }
     enterApp(u, p);
   }

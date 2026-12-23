@@ -395,7 +395,7 @@ PAGE.sys = { m:'النظام', t:'صحة النظام',
 if (cur === 'usage') return head + costCard() + devActCard() + speedCard() + usageCard() + perfCard() + (function(){
     if (may('users') || may('exportAll')) presenceFetch(false);
     var rows = presenceRows(), now = Date.now(), cur9 = appVer();
-    var H = 3600000, work = (function(){ var h = new Date().getHours(); return h >= 7 && h <= 23; })();
+    var H = 3600000, work = (function(){ var h = new Date(Date.now() + tzOff()).getUTCHours(); return h >= 7 && h <= 23; })();
     var totReads = 0, online = 0, stale = 0, old = 0, back = 0, errs = 0;
 
     var br = (STATE.bridge || {}), brAge = br.at ? now - (+br.at || 0) : -1;

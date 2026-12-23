@@ -5,28 +5,28 @@ PV.DEMO_USERS = [
   ['exec','الإدارة العليا','exec','j_exec','',''],
   ['engineer','مهندس المشروع','engineer','j_eng','المهندسون',''],
   ['engineer2','مهندس الكهرباء','engineer','j_eng','المهندسون',''],
-  ['supervisor','مشرف البساتين','supervisor','j_sup','',''],
-  ['supervisor2','مشرف التلال','supervisor','j_sup','',''],
-  ['tech','فني المسح ١','tech','j_tech','فريق المسح','مشرف البساتين'],
-  ['tech2','فني المسح ٢','tech','j_tech','فريق المسح','مشرف البساتين'],
-  ['tech3','فني المسح ٣','tech','j_tech','فريق المسح','مشرف التلال'],
-  ['tech4','فني المسح ٤','tech','j_tech','فريق المسح','مشرف التلال'],
-  ['installer','فني التركيب ١','cins','j_ins','فريق التركيب','مشرف البساتين'],
-  ['installer2','فني التركيب ٢','cins','j_ins','فريق التركيب','مشرف البساتين'],
-  ['installer3','فني التركيب ٣','cins','j_ins','فريق التركيب','مشرف التلال'],
-  ['installer4','فني التركيب ٤','cins','j_ins','فريق التركيب','مشرف التلال'],
+  ['supervisor','مشرف الميدان ١','supervisor','j_sup','',''],
+  ['supervisor2','مشرف الميدان ٢','supervisor','j_sup','',''],
+  ['tech','فني المسح ١','tech','j_tech','فريق المسح','مشرف الميدان ١'],
+  ['tech2','فني المسح ٢','tech','j_tech','فريق المسح','مشرف الميدان ١'],
+  ['tech3','فني المسح ٣','tech','j_tech','فريق المسح','مشرف الميدان ٢'],
+  ['tech4','فني المسح ٤','tech','j_tech','فريق المسح','مشرف الميدان ٢'],
+  ['installer','فني التركيب ١','cins','j_ins','فريق التركيب','مشرف الميدان ١'],
+  ['installer2','فني التركيب ٢','cins','j_ins','فريق التركيب','مشرف الميدان ١'],
+  ['installer3','فني التركيب ٣','cins','j_ins','فريق التركيب','مشرف الميدان ٢'],
+  ['installer4','فني التركيب ٤','cins','j_ins','فريق التركيب','مشرف الميدان ٢'],
   ['prep','مسؤول التهيئة','cprep','j_prep','فريق التهيئة',''],
   ['asm','مسؤول التجميع','casm','j_asm','فريق التجميع',''],
   ['buyer','مسؤول المشتريات','buyer','j_buy','',''],
   ['store','أمين المستودع','store','j_store','',''],
   ['acct','محاسب المشروع','acct','j_acc','',''],
-  ['helper','مساعد الفني','helper','j_tech','فريق التركيب','مشرف البساتين'],
+  ['helper','مساعد الفني','helper','j_tech','فريق التركيب','مشرف الميدان ١'],
   ['driver','سائق الفريق','driver','j_drv','',''],
-  ['authority','مراقب الهيئة','viewer','j_view','',''],
+  ['authority','ممثل العميل','viewer','j_view','',''],
   ['dispatch','إدارة التوجيه','dispatch','j_taf','',''],
   ['cameras','قسم الكاميرات','c_mcam','j_mcam','','']
 ];
-PV.DEMO_ENTRY = [['admin','مدير المشروع','\u{1F5C2}'],['engineer','مهندس','\u{1F4D0}'],['supervisor','مشرف','\u{1F9ED}'],['tech','فني مسح','\u{1F4CF}'],['installer','فني تركيب','\u{1F527}'],['authority','الهيئة','\u{1F3DB}'],['dispatch','إدارة التوجيه','\u{1F6A6}'],['store','المستودع','\u{1F4E6}'],['buyer','المشتريات','\u{1F9FE}'],['exec','الإدارة العليا','\u{1F4C8}']];
+PV.DEMO_ENTRY = [['admin','مدير المشروع','\u{1F5C2}'],['engineer','مهندس','\u{1F4D0}'],['supervisor','مشرف','\u{1F9ED}'],['tech','فني مسح','\u{1F4CF}'],['installer','فني تركيب','\u{1F527}'],['authority','العميل','\u{1F3DB}'],['dispatch','إدارة التوجيه','\u{1F6A6}'],['store','المستودع','\u{1F4E6}'],['buyer','المشتريات','\u{1F9FE}'],['exec','الإدارة العليا','\u{1F4C8}']];
 PV.DEMO_PLAN = [
   ["1","إدارة المشروع والحوكمة",0,"مدير المشروع","المقاول",null,null],
   ["1.1","وثائق التخطيط والاعتماد",0,"مكتب إدارة المشروع","المقاول",null,null],
@@ -203,7 +203,7 @@ function demoSeed(D){
     put('users', uid, { uid:uid, user:u[0], name:u[1], role:u[2], job:u[3], crew:u[4], sup:u[5], active:true, email:u[0] + '@darbeel.local', ph:'', by:'مدير النظام', at:now - 120 * DAY });
     if (i % 2 === 0) put('presence', uid, { uid:uid, name:u[1], role:u[2], ver:appVer(), at:now - i * 11 * 60000, day:iso(0), dev:'D' + (100 + i), ua:i % 4 ? 'Android' : 'iPhone', q:0, pz:0, pq:0 }, u[1]);
   });
-  var ENG = 'مهندس المشروع', PM = 'مدير النظام', ST = 'أمين المستودع', HE = 'مراقب الهيئة';
+  var ENG = 'مهندس المشروع', PM = 'مدير النظام', ST = 'أمين المستودع', HE = 'ممثل العميل';
   var TECH = { 'البساتين':['فني المسح ١', 'فني المسح ٢'], 'التلال':['فني المسح ٣', 'فني المسح ٤'], 'المروج':['فني المسح ٤'] };
   var INS = { 'البساتين':['فني التركيب ١', 'فني التركيب ٢'], 'التلال':['فني التركيب ٣', 'فني التركيب ٤'], 'المروج':['فني التركيب ٤'] };
   var ev = [], steps = [], nEv = 0, nSr = 0, nIr = 0, nHo = 0, nPh = 0, phSeq = {};
@@ -232,7 +232,7 @@ function demoSeed(D){
       if (v.review === 'revisit') v.revisitNote = pick(['الصورة لا تُظهر نقطة التثبيت', 'العرض غير مطابق للمخطط', 'يلزم قياس الارتفاع مرة أخرى']);
     }
     put('recs', x.id, v); sv.push([x, v, d]);
-    put('tasks', 'TK-visit-' + x.id, { id:'TK-visit-' + x.id, no:'SR-' + ('000' + (++nSr)).slice(-4), site:x.id, kind:'visit', to:by, assignedTo:by, team:'', status:v.review === 'approved' ? 'معتمد' : 'منفّذ', when:dayKey(t0), by:x.zone === 'التلال' ? 'مشرف التلال' : 'مشرف البساتين', at:t0 - DAY, doneAt:t0, deleted:false }, null, t0);
+    put('tasks', 'TK-visit-' + x.id, { id:'TK-visit-' + x.id, no:'SR-' + ('000' + (++nSr)).slice(-4), site:x.id, kind:'visit', to:by, assignedTo:by, team:'', status:v.review === 'approved' ? 'معتمد' : 'منفّذ', when:dayKey(t0), by:x.zone === 'التلال' ? 'مشرف الميدان ٢' : 'مشرف الميدان ١', at:t0 - DAY, doneAt:t0, deleted:false }, null, t0);
     log((v.access === 'تم الوصول' ? 'مسح موقع — ' : 'تعذّر الوصول — ') + x.id, x.id, by, t0); if (d > -3) step('visit', x.id, by, t0, 1);
     if (i % 9 === 0 || d > -3){ photo(x.id, 'site', x.type === 'ممر' ? 'site2' : x.type === 'مجمع' ? 'site1' : 'site3', by, t0); if (v.access === 'تم الوصول') photo(x.id, 'mount', v.mount === 'عمود' ? 'mount1' : 'mount2', by, t0); }
     if (v.review === 'approved' && x.type === 'ممر' && d < -7){ var no = rnd() < .08; taf[x.id] = { d:no ? 'no' : 'ok', why:no ? pick(['لا حاجة إليها', 'مكانها غير صحيح', 'مكرَّرة']) : '', note:no ? 'مسار التوجيه لا يمر من هنا' : '', by:'إدارة التوجيه', at:Math.min(now - 6e5, v.reviewAt + int(20, 90) * 36e5) }; }
@@ -262,11 +262,11 @@ function demoSeed(D){
 
   /* what is asked for today, tomorrow and the coming days */
   var left = pool.slice(1058, 1058 + 96);
-  left.forEach(function(x, i){ var d = i < 34 ? 0 : i < 64 ? 1 : 2 + (i % 4), by = (TECH[x.zone] || TECH['البساتين'])[i % (TECH[x.zone] || TECH['البساتين']).length]; put('tasks', 'TK-visit-' + x.id, { id:'TK-visit-' + x.id, no:'SR-' + ('000' + (++nSr)).slice(-4), site:x.id, kind:'visit', to:by, assignedTo:by, team:'', status:'مطلوب', when:iso(d), by:x.zone === 'التلال' ? 'مشرف التلال' : 'مشرف البساتين', at:at(-1), deleted:false }); });
+  left.forEach(function(x, i){ var d = i < 34 ? 0 : i < 64 ? 1 : 2 + (i % 4), by = (TECH[x.zone] || TECH['البساتين'])[i % (TECH[x.zone] || TECH['البساتين']).length]; put('tasks', 'TK-visit-' + x.id, { id:'TK-visit-' + x.id, no:'SR-' + ('000' + (++nSr)).slice(-4), site:x.id, kind:'visit', to:by, assignedTo:by, team:'', status:'مطلوب', when:iso(d), by:x.zone === 'التلال' ? 'مشرف الميدان ٢' : 'مشرف الميدان ١', at:at(-1), deleted:false }); });
   sv.filter(function(a){ return a[1].review === 'approved' && /^مناسب/.test(a[1].fit) && !cols.inss[a[0].id] && (a[0].type !== 'ممر' || (taf[a[0].id] || {}).d === 'ok') && a[0].type !== 'كاميرا'; }).slice(0, 44).forEach(function(a, i){ var x = a[0], L = INS[x.zone] || INS['البساتين'], by = L[i % L.length]; put('inss', x.id, { id:x.id, solution:sol(x, a[1].reviewAt, 'معتمد', ENG) }, ENG, now - 1000); put('tasks', 'TK-install-' + x.id, { id:'TK-install-' + x.id, no:'IR-' + ('000' + (++nIr)).slice(-4), site:x.id, kind:'install', to:by, assignedTo:by, team:'', status:'مطلوب', when:iso(i < 14 ? 0 : i < 28 ? 1 : 2 + (i % 5)), by:ENG, at:at(-1), deleted:false }); });
   /* kits: most approved visits already have theirs, a few wait for a decision */
   sv.filter(function(a){ return a[1].review === 'approved' && /^مناسب/.test(a[1].fit) && !cols.inss[a[0].id] && (a[0].type !== 'ممر' || (taf[a[0].id] || {}).d === 'ok') && a[0].type !== 'كاميرا'; }).forEach(function(a, i){ if (i % 9 === 4) return; var pend = i % 23 === 7;
-    put('inss', a[0].id, { id:a[0].id, solution:sol(a[0], a[1].reviewAt, pend ? 'مقترح' : 'معتمد', pend ? 'مشرف البساتين' : ENG) }, pend ? 'مشرف البساتين' : ENG, now - 1000); });
+    put('inss', a[0].id, { id:a[0].id, solution:sol(a[0], a[1].reviewAt, pend ? 'مقترح' : 'معتمد', pend ? 'مشرف الميدان ١' : ENG) }, pend ? 'مشرف الميدان ١' : ENG, now - 1000); });
   function sol(x, t0, st, by){ return { items:arr2(KIT[x.type === 'مجمع' ? 'camp' : 'cor']), status:st, by:by, at:t0 || now - 3 * DAY, apprBy:st === 'معتمد' ? ENG : '', apprAt:st === 'معتمد' ? t0 || now - 3 * DAY : 0 }; }
 
   /* plan: planning, supply, sites, installation, tests, handover, removal */
@@ -308,13 +308,13 @@ function demoSeed(D){
   inst.forEach(function(a){ Object.keys(a[1].parts).forEach(function(k){ put('inventory', 'ic-' + a[0].id + '-' + k + '-0', { id:'ic-' + a[0].id + '-' + k + '-0', at:dayKey(a[1].at), ts:a[1].at, kind:'استهلاك', item:k, qty:a[1].parts[k], by:a[1].by, site:a[0].id, cond:'', user:a[1].by, deleted:false }, a[1].by, a[1].at); }); });
   [['كابلات شبكة ٣٠٥ م', 'كابلات وتوصيلات', 1, 18400, -62], ['أحزمة ومثبتات معدنية', 'مواد تثبيت', 2, 9200, -58], ['مفاتيح وعدد يدوية', 'أدوات ومعدات', 0, 7600, -55], ['قواطع ولوحات توزيع', 'كهرباء', 3, 21500, -47], ['هياكل معدنية — دفعة أولى', 'مواد تثبيت', 2, 186000, -40], ['قارئات وهوائيات — دفعة أولى', 'أخرى', 0, 1240000, -45], ['كاميرات — دفعة أولى', 'أخرى', 0, 860000, -44], ['نقل المعدات إلى المستودع', 'نقل ومواصلات', 0, 12800, -41], ['وقود سيارات الفرق', 'نقل ومواصلات', 0, 6400, -30], ['راوترات صناعية', 'أخرى', 0, 415000, -28], ['بوكسات رئيسية', 'مواد تثبيت', 2, 298000, -22], ['بطاريات وألواح شمسية', 'كهرباء', 3, 74000, -20], ['عمالة تركيب مؤقتة', 'عمالة وخدمات', 0, 38000, -14], ['مستهلكات تركيب', 'مستهلكات', 1, 5300, -9], ['قارئات وهوائيات — دفعة ثانية', 'أخرى', 0, 830000, -7], ['سلالم ومعدات رفع', 'أدوات ومعدات', 0, 31500, -3], ['كابلات هوائيات', 'كابلات وتوصيلات', 1, 47200, -1]].forEach(function(b, i){ var t0 = at(b[4]); put('purchases', 'by' + (i + 1), { id:'by' + (i + 1), item:b[0], cat:b[1], sup:DATA.suppliers[b[2]], amt:b[3], zone:i % 3 ? 'البساتين' : 'التلال', trial:'', at:t0, by:'مسؤول المشتريات', st:b[3] > 25000 && b[4] > -8 ? 'بانتظار الاعتماد' : 'معتمد', deleted:false }, null, t0); });
   [['SHP-101', 'rdr4c', 585, 'وصلت المستودع', -58, -44, -44], ['SHP-102', 'cam', 585, 'وصلت المستودع', -55, -44, -43], ['SHP-103', 'rtr2', 390, 'وصلت المستودع', -32, -18, -18], ['SHP-104', 'ant9c', 1800, 'في التخليص', -21, 3, 0], ['SHP-105', 'rdr8', 65, 'شُحنت', -10, 9, 0], ['SHP-106', 'box', 325, 'قيد التصنيع', -4, 24, 0], ['SHP-107', 'cam_pe', 65, 'متأخرة', -30, -4, 0]].forEach(function(s, i){ put('ships', 'sh' + (i + 1), { id:'sh' + (i + 1), ref:s[0], item:itemName(s[1]), qty:s[2], sup:DATA.suppliers[0], st:s[3], sent:iso(s[4]), eta:iso(s[5]), got:s[6] ? iso(s[6]) : '', at:at(s[4]), by:'مسؤول المشتريات' }); });
-  [['أ ب ج ١٠١', 'pickup', 'بيك أب غمارتين', 'المستودع'], ['أ ب ج ١٠٢', 'pickup', 'بيك أب غمارتين', 'فني التركيب ١'], ['أ ب ج ١٠٣', 'van', 'فان ٧ ركاب', 'مشرف البساتين'], ['أ ب ج ١٠٤', 'sedan', 'سيدان', 'فني المسح ١'], ['أ ب ج ١٠٥', 'truck', 'شاحنة ٤ أطنان', 'سائق الفريق']].forEach(function(c, i){ var id = 'vh' + (i + 1), to = i ? c[3] : ''; put('vehicles', id, { id:id, plate:c[0], kind:c[1], model:c[2], year:String(2021 + i), lic:'', licExp:iso(i === 3 ? 12 : 90 + i * 40), insExp:iso(i === 1 ? 20 : 120 + i * 30), own:i % 2 ? 'إيجار' : 'ملك', cost:i % 2 ? 3200 : 1400, start:iso(-80), st:to ? 'مُسندة' : 'متاحة', note:'', at:at(-80), by:'مسؤول المشتريات' }); if (to) put('vehAsn', 'va' + i, { id:'va' + i, veh:id, to:to, kind:i === 1 ? 'ins' : 'srv', at:at(-6), by:'مسؤول المشتريات', end:0 }); });
+  [['أ ب ج ١٠١', 'pickup', 'بيك أب غمارتين', 'المستودع'], ['أ ب ج ١٠٢', 'pickup', 'بيك أب غمارتين', 'فني التركيب ١'], ['أ ب ج ١٠٣', 'van', 'فان ٧ ركاب', 'مشرف الميدان ١'], ['أ ب ج ١٠٤', 'sedan', 'سيدان', 'فني المسح ١'], ['أ ب ج ١٠٥', 'truck', 'شاحنة ٤ أطنان', 'سائق الفريق']].forEach(function(c, i){ var id = 'vh' + (i + 1), to = i ? c[3] : ''; put('vehicles', id, { id:id, plate:c[0], kind:c[1], model:c[2], year:String(2021 + i), lic:'', licExp:iso(i === 3 ? 12 : 90 + i * 40), insExp:iso(i === 1 ? 20 : 120 + i * 30), own:i % 2 ? 'إيجار' : 'ملك', cost:i % 2 ? 3200 : 1400, start:iso(-80), st:to ? 'مُسندة' : 'متاحة', note:'', at:at(-80), by:'مسؤول المشتريات' }); if (to) put('vehAsn', 'va' + i, { id:'va' + i, veh:id, to:to, kind:i === 1 ? 'ins' : 'srv', at:at(-6), by:'مسؤول المشتريات', end:0 }); });
   [['prep', 'rdr4c', 60, 60], ['prep', 'rtr2', 60, 42], ['prep', 'cam', 60, 20], ['prep', 'rdr8', 12, 0], ['asm', 'box', 50, 50], ['asm', 'box', 40, 18], ['asm', 'boxm', 10, 0], ['issue', 'cam', 40, 40, 'فني التركيب ٣'], ['issue', 'ant9c', 80, 0, 'فني التركيب ٢'], ['issue', 'mcb', 20, 0, 'فني التركيب ٤']].forEach(function(w, i){ var id = 'wr' + (i + 1), px = { prep:'CR', asm:'AR', issue:'DR' }[w[0]]; put('workreqs', id, { id:id, no:px + '-000' + ({ prep:i + 1, asm:i - 3, issue:i - 6 }[w[0]]), kind:w[0], item:w[1], qty:w[2], qtyDone:w[3], to:w[4] || '', status:w[3] >= w[2] ? 'تم' : w[3] ? 'قيد التنفيذ' : 'مطلوب', by:ENG, at:at(-6 + (i % 5)) }); });
 
   /* control registers */
   [['نطاق', 'أثر محدود', 'إضافة ١٢ نقطة ممر بطلب الهيئة', 96000, 4, 12, 'معتمد', -26], ['جدول', 'أثر محدود', 'تأخر فتح المربعات الشمالية أسبوعًا', 0, 7, 0, 'معتمد', -13], ['ميزانية', 'أثر جوهري', 'منظومة طاقة شمسية لنقاط بلا كهرباء', 148000, 0, 0, 'مقدَّم', -2]].forEach(function(c, i){ put('changes', 'CR-' + (i + 1), { kind:c[0], imp:c[1], why:c[2], dCost:c[3], dDays:c[4], dScope:c[5], st:c[6], by:ENG, at:at(c[7]) }); });
   [['ارتفاع غير مطابق', 'متوسط', 'الهوائي أقل من الارتفاع المعتمد', 'مغلق', -15], ['توثيق ناقص', 'طفيف', 'صورة الصندوق غير واضحة', 'مغلق', -9], ['توصيل كهربائي خاطئ', 'جوهري', 'القاطع أصغر من الحمل المطلوب', 'مفتوح', -2]].forEach(function(c, i){ var a = inst[i * 17 + 40]; put('ncr', 'NCR-' + (i + 1), { site:a ? a[0].id : '', cat:c[0], sev:c[1], why:c[2], st:c[3], by:'مهندس الكهرباء', at:at(c[4]), closeAt:c[3] === 'مغلق' ? at(c[4] + 4 - i) : 0, deleted:false }); });
-  put('hse', 'INC-1', { kind:'وشيك — بلا إصابة', site:'', lost:0, why:'سقوط مفتاح من سلّم — ثُبّت حزام للأدوات', by:'مشرف البساتين', at:at(-24) }); put('hse', 'INC-2', { kind:'إسعاف أولي', site:'', lost:0, why:'جرح سطحي أثناء قص كابل — صُرفت قفازات', by:'مشرف التلال', at:at(-8) });
+  put('hse', 'INC-1', { kind:'وشيك — بلا إصابة', site:'', lost:0, why:'سقوط مفتاح من سلّم — ثُبّت حزام للأدوات', by:'مشرف الميدان ١', at:at(-24) }); put('hse', 'INC-2', { kind:'إسعاف أولي', site:'', lost:0, why:'جرح سطحي أثناء قص كابل — صُرفت قفازات', by:'مشرف الميدان ٢', at:at(-8) });
   put('ipc', 'IPC-1', { period:'الفترة ١', amt:910000, retPct:10, st:'مصروف', by:'محاسب المشروع', at:at(-40) }); put('ipc', 'IPC-2', { period:'الفترة ٢', amt:1180000, retPct:10, st:'معتمد', by:'محاسب المشروع', at:at(-12) }); put('ipc', 'IPC-3', { period:'الفترة ٣', amt:760000, retPct:10, st:'مقدَّم', by:'محاسب المشروع', at:at(-2) });
   put('bonus', 'bn1', { id:'bn1', tech:'فني المسح ٢', pts:10, note:'إنهاء مربعين في يوم واحد', by:ENG, at:at(-7) }); put('bonus', 'bn2', { id:'bn2', tech:'فني التركيب ٣', pts:25, note:'تركيب ليلي لنقاط الممر', by:ENG, at:at(-3) });
   var wk = function(n){ return mfuWeekKey(now + n * 7 * DAY); }, H = function(t0, by){ return [{ at:t0, by:by || ENG, f:'new', v:'' }]; }, snap = {};
@@ -339,7 +339,7 @@ function demoSeed(D){
   if (c1){ say(c1, c1[1].by, ENG, 'cins', 'تم التركيب، والقراءة شغالة', now - 27 * 36e5); say(c1, ENG, c1[1].by, 'engineer', 'ممتاز، اعتمدتها', now - 26 * 36e5); }
   sv.slice(-60).filter(function(a){ return a[0].type === 'مجمع'; }).slice(0, 3).forEach(function(a, i){ put('fixreqs', 'fx' + (i + 1), { id:'fx' + (i + 1), site:a[0].id, field:i === 1 ? 'co' : 'sign', was:String(i === 1 ? a[0].co : a[0].sign), val:i === 1 ? 'مشغل المرجان' : String(a[0].sign).replace(/\d+$/, function(q){ return +q + 1; }), why:i === 1 ? 'اللوحة عند المدخل باسم شركة أخرى' : 'الشاخص على الطبيعة مختلف', by:a[1].by, at:at(-1), status:'مطلوب' }); });
   var g = STATE.sites.filter(function(x){ return x.type === 'مجمع' && x.zone === 'البساتين'; })[120], h = STATE.sites.filter(function(x){ return x.type === 'ممر' && x.zone === 'التلال'; })[9];
-  [[g, 'مجمع', 'مجمع إضافي — مربع ' + (g ? g.sq : ''), true, .0011], [h, 'ممر', 'ممر إضافي عند المدخل الغربي', false, .0013]].forEach(function(q, i){ if (!q[0]) return; var id = 'DRB-' + (i ? 'TLL-COR' : 'BSN-CMP') + '-9' + ('00' + (i + 1)).slice(-3); put('newsites', id, { id:id, name:q[2], zone:q[0].zone, type:q[1], work:'تركيب جديد', lat:+(q[0].lat + q[4]).toFixed(6), lng:+(q[0].lng + q[4] / 2).toFixed(6), sq:i ? '' : q[0].sq, sign:i ? '' : q[0].sq + '/980', co:q[0].co || '', net:'', region:q[0].region || '', fstat:'لم يبدأ', isNew:true, approved:q[3], by:i ? 'فني المسح ٣' : 'مشرف البساتين', at:at(-5 + i * 3) }); });
+  [[g, 'مجمع', 'مجمع إضافي — مربع ' + (g ? g.sq : ''), true, .0011], [h, 'ممر', 'ممر إضافي عند المدخل الغربي', false, .0013]].forEach(function(q, i){ if (!q[0]) return; var id = 'DRB-' + (i ? 'TLL-COR' : 'BSN-CMP') + '-9' + ('00' + (i + 1)).slice(-3); put('newsites', id, { id:id, name:q[2], zone:q[0].zone, type:q[1], work:'تركيب جديد', lat:+(q[0].lat + q[4]).toFixed(6), lng:+(q[0].lng + q[4] / 2).toFixed(6), sq:i ? '' : q[0].sq, sign:i ? '' : q[0].sq + '/980', co:q[0].co || '', net:'', region:q[0].region || '', fstat:'لم يبدأ', isNew:true, approved:q[3], by:i ? 'فني المسح ٣' : 'مشرف الميدان ١', at:at(-5 + i * 3) }); });
   put('coreqs', 'مشغل الواحة الجديدة', { name:'مشغل الواحة الجديدة', by:'فني المسح ١', at:at(-1), status:'مطلوب' });
   put('bugs', 'bg1', { id:'bg1', kind:'اقتراح', txt:'إظهار المسافة لأقرب نقطة غير مزورة', want:'رقم بالمتر بجوار الاسم', by:'فني المسح ٢', uid:'u-tech2', at:at(-4), status:'جديد' }, 'فني المسح ٢');
   [['t1', 'فريق مسح البساتين', 'فريق المسح', ['فني المسح ١', 'فني المسح ٢']], ['t2', 'فريق مسح التلال', 'فريق المسح', ['فني المسح ٣', 'فني المسح ٤']], ['t3', 'فريق تركيب البساتين', 'فريق التركيب', ['فني التركيب ١', 'فني التركيب ٢']], ['t4', 'فريق تركيب التلال', 'فريق التركيب', ['فني التركيب ٣', 'فني التركيب ٤']]].forEach(function(m){ put('teams', m[0], { id:m[0], n:m[1], crew:m[2], members:m[3].map(function(q, i){ return { name:q, share:50, role:i ? 'فني' : 'قائد' }; }), by:PM, at:at(-75) }); });

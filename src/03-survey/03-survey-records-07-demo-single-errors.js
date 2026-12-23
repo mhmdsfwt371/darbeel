@@ -1,5 +1,5 @@
 /* Demo-point kits, single-point form, production error capture, events carrying their point and actor. */
-function insPrefill47(s, parts){
+function insPrefill47(s, parts){ if (prjGen()) return '';
   var e = s && s.ex47; if (!e) return '';
   if (FORM._pre47 === s.id) return FORM._pre47msg || '';
   FORM._pre47 = s.id; FORM._pre47msg = '';

@@ -1,5 +1,5 @@
 /* Site rows from the registry (siteRow/loadSites), zone-of-type rules, editing site data without a visit (override layer), bulk data corrections, twin points on one coordinate, permanent delete. */
-function siteZone(x){ return (x && x.type === 'مجمع') ? 'camp' : 'cor'; }
+function siteZone(x){ if (prjGen()) return 'cor'; return (x && x.type === 'مجمع') ? 'camp' : 'cor'; }
 
 function siteRow(r, camp){
   var nul = function(v){ return /^null$/i.test(String(v == null ? '' : v).trim()) ? '' : v; };

@@ -19,12 +19,12 @@ function evm(){
     var r = STATE.inss[x.id];
     if (r && r.status === 'مُركّب' && r.approved) earned += ptsInstall(x);
   });
-  var EV = Math.round(earned * BASE.ph);
+  var EV = Math.round(earned * BASE.ph), own = prjGen() ? prjEv(BASE.bac) : null; if (own){ EV = own.ev; PV = own.pv; }
 
   var AC = 0;
   scores().list.forEach(function(e){ AC += e.money; });
   buysList().forEach(function(b){ if (b.st === 'معتمد') AC += (+b.amt || 0); });
-  AC = Math.round(AC);
+  AC = Math.round(own ? buysSpent() : AC);
 
   var SV = EV - PV, CV = EV - AC;
   var SPI = PV ? (EV / PV) : 0;

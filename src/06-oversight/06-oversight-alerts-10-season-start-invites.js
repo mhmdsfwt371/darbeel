@@ -94,7 +94,7 @@ function provSync(){
       FB.readCount = (FB.readCount || 0) + us.size;
       var U = STATE.users || {}, keepTemp = {};
       Object.keys(U).forEach(function(k){ if (U[k] && U[k].provisioning && !uidLike(k)) keepTemp[k] = U[k]; });
-      var fresh = {}; us.forEach(function(d){ fresh[d.id] = d.data(); });
+      var fresh = {}; us.forEach(function(d){ if (!usrOut(d.data())) fresh[d.id] = d.data(); });
       FB.readCount = (FB.readCount || 0) + us.size;
       STATE.users = Object.assign(fresh, keepTemp);
       return { sn:sn, cloud:cloud, dropped:dropped };

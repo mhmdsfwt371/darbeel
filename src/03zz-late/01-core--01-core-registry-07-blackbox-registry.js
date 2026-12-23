@@ -49,7 +49,7 @@ function regPublish(){
 
   CORE.set('cfg', 'registry', { json:JSON.stringify({ z:doc.z, t:doc.t, w:doc.w, co:doc.co, dm:doc.dm, g:doc.g, p:doc.p }), ver:doc.ver, at:doc.at, by:doc.by, n:n }); CORE.saveSoon();
   STATE.regInfo = { ver:doc.ver, at:doc.at, by:doc.by, n:n };
-  try { localStorage.setItem('drb.reg', JSON.stringify(doc)); lsSet('drb14.regver', doc.ver); } catch (e){ LS_ERR = e; }
+  try { LSP.setItem('drb.reg', JSON.stringify(doc)); lsSet('drb14.regver', doc.ver); } catch (e){ LS_ERR = e; }
   logEvent('نشر سجل النقاط في القاعدة — ' + n + ' نقطة · ' + doc.ver);
   toast(t('نُشر السجل في القاعدة')); render(1);
 }

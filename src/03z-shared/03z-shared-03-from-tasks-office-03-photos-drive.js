@@ -8,7 +8,7 @@ PV.DRV = {
 
 function drvCfg(){
   try{
-    PV.DRV.clientId = localStorage.getItem('drb14.drv.client') || '';
+    PV.DRV.clientId = LSP.getItem('drb14.drv.client') || '';
     PV.DRV.folderId = lsGet('drb14.drv.folder') || '';
   }catch(e){ LS_ERR = e; }
   return !!PV.DRV.clientId;

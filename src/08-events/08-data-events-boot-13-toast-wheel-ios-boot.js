@@ -469,6 +469,7 @@ document.addEventListener('input', function(e){
     if (el2.hasAttribute('data-discond')){ DISF.items[el2.getAttribute('data-discond')] = el2.value; return; }
     if (el2.hasAttribute('data-disnote')){ DISF.note = el2.value; return; }
     if (el2.hasAttribute('data-mntsite')){ MNTF.site = el2.value; render(1); return; }
+    if (el2.hasAttribute('data-mntopen')){ MNTF.open = el2.value; return; }
     if (el2.hasAttribute('data-mntfault')){ MNTF.fault = el2.value; return; }
     if (el2.hasAttribute('data-mntact')){ MNTF.act = el2.value; return; }
     if (el2.hasAttribute('data-mntnote')){ MNTF.note = el2.value; return; }
@@ -719,9 +720,9 @@ if (window.visualViewport){
 
 (function boot(){
   var th = 'light', lg = 'ar';
-  try{ th = localStorage.getItem('drb14.theme') || 'light'; lg = localStorage.getItem('drb14.lang') || 'ar'; }catch(e){}
+  try{ th = LSP.getItem('drb14.theme') || 'light'; lg = LSP.getItem('drb14.lang') || 'ar'; }catch(e){}
   setTheme(th);
-  try { var sk0 = localStorage.getItem('drb14.skin') || ''; document.documentElement.setAttribute('data-skin', sk0 === 'ops' ? 'ops' : 'brand'); if (sk0 === 'ops' && typeof setTheme === 'function' && document.documentElement.getAttribute('data-theme') !== 'dark') setTheme('dark'); } catch (eSk){ LS_ERR = eSk; }
+  try { var sk0 = LSP.getItem('drb14.skin') || ''; document.documentElement.setAttribute('data-skin', sk0 === 'ops' ? 'ops' : 'brand'); if (sk0 === 'ops' && typeof setTheme === 'function' && document.documentElement.getAttribute('data-theme') !== 'dark') setTheme('dark'); } catch (eSk){ LS_ERR = eSk; }
   LANG = I18N[lg] ? lg : 'ar';
   document.documentElement.lang = LANG;
   try { shellLang(); } catch(e){}

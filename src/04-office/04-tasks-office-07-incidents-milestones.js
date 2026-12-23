@@ -47,7 +47,7 @@ PAGE.ipc = { m:'القسم المالي', t:'الشؤون المالية',
             + '<div class="field"><label>' + esc(t('المبلغ')) + '</label>'
             +   '<input id="byAmt" type="number" min="1" step="1"></div>'
             + '<div class="field"><label>' + esc(t('القطاع')) + '</label><select id="byZone">'
-            +   ['البساتين','التلال','المروج','—'].map(function(z){ return '<option value="' + esc(z) + '">' + esc(t(z)) + '</option>'; }).join('')
+            +   zoneOptions().filter(function(z){ return prjGen() || /^(البساتين|التلال|المروج)$/.test(z); }).concat(['—']).map(function(z){ return '<option value="' + esc(z) + '">' + esc(t(z)) + '</option>'; }).join('')
             + '</select></div>'
 
             + (trialRows().length

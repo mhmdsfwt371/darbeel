@@ -14,10 +14,10 @@ function expScopeLabel(){
 }
 
 function mfuReport(){
-  var ids = expScopeIds(); if (!ids) return mfuReport0();
+  var ids = expScopeIds(); if (!ids) return mfuGen(mfuReport0());
   var keep = {}; ids.forEach(function(id){ keep[id] = 1; });
   var all = STATE.sites; STATE.sites = (all || []).filter(function(x){ return keep[x.id]; });
-  try { var R = mfuReport0(), sl = expScopeLabel(); R.scope = sl; R.greg += ' \u2014 ' + t('النطاق') + ': ' + sl;
+  try { var R = mfuGen(mfuReport0()), sl = expScopeLabel(); R.scope = sl; R.greg += ' \u2014 ' + t('النطاق') + ': ' + sl;
     (R.kpis || []).forEach(function(k){ k[3] = null; });
     return R; }
   finally { STATE.sites = all; }

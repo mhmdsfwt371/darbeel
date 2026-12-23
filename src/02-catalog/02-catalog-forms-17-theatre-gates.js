@@ -1,5 +1,5 @@
 PV.HRM_MAX = 12;
-function hrmIs(x){ return !!x && x.type === 'باب مسرح'; }
+function hrmIs(x){ if (prjGen()) return false; return !!x && x.type === 'باب مسرح'; }
 function hrmRec(x){ var r = x ? (STATE.recs || {})[x.id] : null; return r && !r.deleted ? r : null; }
 function hrmEnt(x){ var r = hrmRec(x); return r ? String(r.hrm_ent || '').replace(/\s+/g, ' ').trim() : ''; }
 

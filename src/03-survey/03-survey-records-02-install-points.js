@@ -378,6 +378,7 @@ PAGE.forms = { m:'الميدان', t:'النماذج الميدانية',
                     + esc(x.id + ' \u00b7 ' + (x.name || '').slice(0, 30)) + '</option>'; }).join('')
             + '</select></div>'
             + '<div class="field"><label>' + esc(t('العطل')) + ' <span class="req">*</span></label>'
+            +   '<input type="date" data-mntopen="1" max="' + dayKey(Date.now()) + '" value="' + esc(MNTF.open || '') + '" aria-label="' + esc(t('يوم ظهور العطل')) + '" title="' + esc(t('يوم ظهور العطل')) + '" style="margin-bottom:8px">'
             +   '<input data-mntfault="1" value="' + esc(MNTF.fault) + '" dir="auto" placeholder="' + esc(t('ما الذي وُجد؟')) + '"></div>'
             + '<div class="field"><label>' + esc(t('ما عُمل')) + ' <span class="req">*</span></label>'
             +   '<input data-mntact="1" value="' + esc(MNTF.act) + '" dir="auto" placeholder="' + esc(t('الإجراء المتَّخَذ')) + '"></div>'

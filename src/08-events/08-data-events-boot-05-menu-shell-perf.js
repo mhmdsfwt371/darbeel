@@ -1,15 +1,14 @@
 /* Menu and shell, scroll position kept across renders, measured performance and browser vitals, focus kept in fields. */
-/* The menu follows the project itself: plan, survey, supply, install, quality and handover, operate. */
+/* The menu follows the project itself: plan, site survey, execution, handover, evaluation. */
 var NAV = [
   { id:'home', icon:'', label:'اليوم', solo:true, field:true },
   { id:'map',  icon:'\u25C8', label:'الخريطة', solo:true, field:true },
   { g:'يومي', items:[['mywork','شغلي'],['wtask','المهام الأسبوعية'],['chat','المحادثات']] },
-  { g:'التخطيط', step:1, items:[['plan','التخطيط والمخاطر'],['wbs','الخطة التفصيلية'],['org','التنظيم والسلامة'],['trials','التجارب']] },
-  { g:'المسح', step:2, items:[['sites','المواقع'],['survey','متابعة العمل الميداني'],['req','الطلبات والتوزيع'],['sel','الطبقات والمحدَّد'],['tfwdraw','رسم المسارات من وإلى المدرجات']] },
-  { g:'التوريد والتجهيز', step:3, items:[['inv','المخزون'],['pts','التجميع','asm'],['ipc','المشتريات','buys'],['ipc','الشؤون المالية']] },
-  { g:'التركيب', step:4, items:[['pts','نقاط المراحل'],['forms','النماذج الميدانية'],['iotdash','الحساسات والجيت واي'],['fleet','السيارات']] },
-  { g:'الجودة والتسليم', step:5, items:[['survey','التدقيق الهندسي','qa'],['survey','عدم المطابقة','ncr'],['forms','التسليم والضمان','hand'],['plan','المعالم والتسليم','miles']] },
-  { g:'التشغيل والفك', step:6, items:[['forms','الصيانة','maintForm'],['sys','صحة الأجهزة','hb'],['dis','الفك والمراحل']] },
+  { g:'التخطيط', step:1, items:[['prj','إعدادات المشروع'],['plan','التخطيط والمخاطر'],['wbs','الخطة التفصيلية'],['org','التنظيم والسلامة'],['trials','التجارب']] },
+  { g:'المسح الميداني', step:2, items:[['sites','المواقع'],['survey','متابعة العمل الميداني'],['req','الطلبات والتوزيع'],['sel','الطبقات والمحدَّد'],['tfwdraw','رسم المسارات من وإلى المدرجات']] },
+  { g:'التنفيذ', step:3, items:[['ipc','المشتريات','buys'],['inv','المخزون'],['pts','التجميع','asm'],['pts','نقاط المراحل'],['forms','النماذج الميدانية'],['survey','التدقيق الهندسي','qa'],['survey','عدم المطابقة','ncr'],['iotdash','الحساسات والجيت واي'],['ipc','الشؤون المالية'],['fleet','السيارات']] },
+  { g:'التسليم', step:4, items:[['forms','التسليم والضمان','hand'],['plan','المعالم والتسليم','miles']] },
+  { g:'التقييم', step:5, items:[['eval','نتيجة المشروع'],['eval','الأجهزة بعد التسليم','evdev'],['forms','الصيانة','maintForm'],['sys','صحة الأجهزة','hb'],['eval','أداء الجهات','evpar'],['eval','للمشروع القادم','evnext'],['dis','الفك والمراحل']] },
   { g:'المتابعة والتقارير', items:[['mfu','متابعة الهيئة'],['exec','التقارير التنفيذية'],['co','الشركات'],['perf','الفرق والأداء'],['expo','الإكسبو']] },
   { g:'الإدارة', items:[['users','المستخدمون والأدوار'],['items','الكتالوج والقوائم'],['ev','السجلات والإشعارات'],['exp','التصدير والاستيراد'],['recs','السجلات'],['tools','الأدوات'],['sys','صحة النظام']] },
   { g:'المساعدة', items:[['guide','الأدلة'],['acct','حسابي']] }

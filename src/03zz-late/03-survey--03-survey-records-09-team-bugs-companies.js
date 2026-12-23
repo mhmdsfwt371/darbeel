@@ -1,7 +1,7 @@
 function phoneClean(v){
   var d = String(v || '').replace(/[^\d+]/g, '');
-  if (d.indexOf('+966') === 0) d = '0' + d.slice(4);
-  else if (d.indexOf('966') === 0 && d.length >= 12) d = '0' + d.slice(3);
+  var cc = prjGeo().ph; if (d.indexOf('+' + cc) === 0) d = '0' + d.slice(cc.length + 1);
+  else if (d.indexOf(cc) === 0 && d.length >= cc.length + 9) d = '0' + d.slice(cc.length);
   return d;
 }
 
@@ -191,8 +191,8 @@ function briefingCopyAll(){
 
 function waLink(phone, text){
   var p = String(phone || '').replace(/[^\d]/g, '');
-  if (p.indexOf('0') === 0) p = '966' + p.slice(1);
-  if (p && p.indexOf('966') !== 0 && p.length === 9) p = '966' + p;
+  var cc = prjGeo().ph; if (p.indexOf('00') === 0) p = p.slice(2); else if (p.indexOf('0') === 0) p = cc + p.slice(1);
+  if (p && p.indexOf(cc) !== 0 && p.length <= 10) p = cc + p;
   return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text || '');
 }
 

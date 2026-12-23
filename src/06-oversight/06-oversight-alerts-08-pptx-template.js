@@ -128,17 +128,17 @@ function mfuSlides(R){
 function mfuPptx(){
   toast(t('يُجهَّز العرض من قالب الهيئة…'));
   return pptxTemplate().then(function(tpl){
-    var R = mfuReport(), E = ooxRead(tpl), dec = new TextDecoder(), slides = mfuSlides(R), chk = mfuReportCheck(R);
+    var R = mfuReport(), E = ooxRead(tpl), dec = new TextDecoder(), slides = mfuGenSlides(mfuSlides(R), R), chk = mfuReportCheck(R);
     var order = ['2','3','4','5','6','7','8','9','10','11','12','13'].map(function(k){ return 'ppt/slides/slide' + k + '.xml'; });
     var out = E.map(function(e){
       if (e.method !== 0 || !/^ppt\/slides\/slide\d+\.xml$/.test(e.name)) return e;
       var x = dec.decode(e.raw);
-      if (e.name === 'ppt/slides/slide1.xml') return { name:e.name, text:x.replace('{{H}}', pxE(R.hijri)).replace('{{G}}', pxE(R.greg)) };
+      if (e.name === 'ppt/slides/slide1.xml') return { name:e.name, text:xSlide(x.replace('{{H}}', pxE(R.hijri)).replace('{{G}}', pxE(R.greg))) };
       var k = order.indexOf(e.name); if (k < 0) return e;
       PV.PX_ID = 1000;
       var sl = slides[k];
       x = x.replace('{{T}}', pxE(sl[0])).replace(/<p:sp><p:nvSpPr><p:cNvPr id="990" name="BODY"\/>[\s\S]*?<\/p:sp>/, function(){ return pxScale(sl[1], PV.PX_K); });
-      return { name:e.name, text:x };
+      return { name:e.name, text:xSlide(x) };
     });
     if (!expGate('باوربوينت', chk.concat(pptxCheck(out)))) return false;
     var ok = dl(new Blob([ooxWrite(out)], { type:'application/vnd.openxmlformats-officedocument.presentationml.presentation' }), mfuFileName('pptx'));
@@ -159,7 +159,7 @@ function expScopeRow(){
 
 function mfuExportBar(){
   return '<details class="xbar"' + (EXP.scope.m !== 'all' || EXP.chk ? ' open' : '') + '><summary>' + esc(t('تصدير التحديث الأسبوعي')) + '</summary><div class="actions" style="align-items:center">'
-    + btn('' + t('التقرير التنفيذي'), 'btn-primary btn-sm', ' data-execxls="1" title="' + esc(t('قالب الهيئة — التحديات بست مجموعات والإجراء والجهة — بأرقام اللحظة')) + '"')
+    + (prjGen() ? '' : ' ') + btn('' + t('التقرير التنفيذي'), 'btn-primary btn-sm' + (prjGen() ? ' hide' : ''), ' data-execxls="1" title="' + esc(t('قالب الهيئة — التحديات بست مجموعات والإجراء والجهة — بأرقام اللحظة')) + '"')
 
     + btn('عرض تقديمي', 'btn-primary btn-sm', ' data-mfuexp="pptx"') + btn('وورد', 'btn-secondary btn-sm', ' data-mfuexp="docx"') + btn('إكسل', 'btn-secondary btn-sm', ' data-mfuexp="xlsx"') + btn('ملف للطباعة', 'btn-secondary btn-sm', ' data-mfuexp="pdf"')
     + (mfuFltLabel() ? '<span class="pill wrn">' + esc(t('بفلتر')) + ': ' + esc(mfuFltLabel()) + ' \u2014 ' + esc(t('أزل الفلتر لتصدير الكل')) + '</span>' : '')
@@ -222,7 +222,7 @@ function overDailyBody(){ return '<details class="mfu-add"><summary>' + esc(t('�
       return ['<span class="num">' + esc(r.day) + '</span>', N(sv), N(ins), N(dis),
               N(sv + ins + dis), N(r.dayBlocked || 0)];
     });
-    return card('آخر ' + nm(rows.length) + ' يومًا',
+    return card(t('آخر') + ' ' + nm(rows.length) + ' ' + t('يومًا'),
         table(['التاريخ','مسح','تركيب','فك','الإجمالي','تعذّر'], rows,
               ['الإجمالي', N(tot[0]), N(tot[1]), N(tot[2]), N(tot[0]+tot[1]+tot[2]), '']))
       + '<p class="hint">' + esc(t('اللقطة تُكتَب من جهاز المكتب مرةً كل ربع ساعة — فما لم يُزامَن بعد لا يظهر هنا.')) + '</p>';

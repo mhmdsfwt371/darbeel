@@ -2,7 +2,7 @@ function attKey(uid, day){ return uid + '_' + day; }
 
 function attToday(){ return (STATE.att || {})[attKey(myUid(), dayKey(Date.now()))] || null; }
 
-function hm(ms){ var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function hm(ms){ ms = +new Date(ms); return new Date(ms + tzOff(ms)).toISOString().slice(11, 16); }
 
 function attMyCard(){
   if (!isFieldRole(ROLE)) return '';

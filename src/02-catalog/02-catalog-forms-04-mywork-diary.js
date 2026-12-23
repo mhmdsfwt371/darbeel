@@ -118,7 +118,7 @@ PAGE.mywork = { m:'الميدان', t:'شغلي',
         : alertBox('warn','سعر النقطة لم يُضبط بعد — يُكتب في الإعدادات ← ثوابت النظام.'))
 
       + (peers.length > 1
-        ? cardFlush('ترتيبي في ' + t(R.n),
+        ? cardFlush(t('ترتيبي في') + ' ' + t(R.n),
             table(['#','الفني','أعمال','النقاط'],
               peers.slice(0, 20).map(function(p, i){
                 var me2 = p.name === me;

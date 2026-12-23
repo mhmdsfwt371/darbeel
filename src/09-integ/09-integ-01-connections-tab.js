@@ -256,9 +256,9 @@ function integExpiryNotify(p){
   var left = p.tokExp - Date.now(), d = left / 86400000, step = left <= 0 ? 0 : d <= 1 ? 1 : d <= 3 ? 3 : d <= 7 ? 7 : -1;
   if (step < 0) return;
   var key = 'drb14.integExp', mark = p.tokExp + ':' + step, seen = '';
-  try { seen = localStorage.getItem(key) || ''; } catch (e){ LS_ERR = e; }
+  try { seen = LSP.getItem(key) || ''; } catch (e){ LS_ERR = e; }
   if (seen === mark) return;
-  try { localStorage.setItem(key, mark); } catch (e2){ LS_ERR = e2; }
+  try { LSP.setItem(key, mark); } catch (e2){ LS_ERR = e2; }
   notifPush(t('ربط منصة التتبع'), step === 0 ? t('جلسة منصة التتبع انتهت — افتح «الربط» واضغط «حدّث الآن»، والكود هيوصل إيميلك') : t('جلسة منصة التتبع تنتهي خلال') + ' ' + nm(step) + ' ' + t('يوم') + ' \u2014 ' + t('التجديد بيبدأ لوحده قبل يومين والكود هيوصل إيميلك'), { lv:'مهم' });
 }
 
@@ -570,11 +570,11 @@ iotDashHtml.alertsCheck = function(){
   if (typeof mayIot !== 'function' || !mayIot() || typeof notifPush !== 'function') return;
   var eff = typeof effRole === 'function' ? effRole(ROLE) : ROLE; if (eff !== 'admin' && eff !== 'engineer') return;
   var A = iotDashHtml.alertsOf(iotDashHtml.rows()), seen = {}, now = Date.now();
-  try { seen = JSON.parse(localStorage.getItem('drb14.iotAl') || '{}') || {}; } catch (e){ seen = {}; }
+  try { seen = JSON.parse(LSP.getItem('drb14.iotAl') || '{}') || {}; } catch (e){ seen = {}; }
   Object.keys(seen).forEach(function(k){ if (now - seen[k] > 3 * 86400000) delete seen[k]; });
   var fresh = A.filter(function(a){ return !seen[a.key]; });
   fresh.forEach(function(a){ seen[a.key] = now; });
-  try { localStorage.setItem('drb14.iotAl', JSON.stringify(seen)); } catch (e2){ LS_ERR = e2; }
+  try { LSP.setItem('drb14.iotAl', JSON.stringify(seen)); } catch (e2){ LS_ERR = e2; }
   if (!fresh.length) return;
   if (fresh.length <= 3) fresh.forEach(function(a){ notifPush(t('الحساسات'), iotDashHtml.alertLine(a), { lv:'مهم' }); });
   else notifPush(t('الحساسات'), nm(fresh.length) + ' ' + t('تنبيه جديد في الحساسات — افتح «الحساسات والجيت واي»'), { lv:'مهم' });

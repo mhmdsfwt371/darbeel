@@ -24,7 +24,7 @@ function mfuRowsOf(R, key){
   if (key === 'kpis') return R.kpis.map(function(k){ return [k[0], k[1], k[2], k[3] == null ? '' : (k[3] > 0 ? '▲ +' : k[3] < 0 ? '▼ ' : '') + k[3]]; });
   return R[key] || [];
 }
-function mfuFileName(ext){ var f = [(typeof mfuFltLabel === 'function') ? mfuFltLabel() : '', (typeof expScopeLabel === 'function') ? expScopeLabel() : ''].filter(Boolean).join(' \u00b7 ');    return 'التحديث-الأسبوعي-قارئات-البطاقات-' + dayKey() + (f ? '-' + f.replace(/[\\/:*?"<>|\u00b7]+/g, '-').replace(/\s+/g, '-') : '') + '.' + ext; }
+function mfuFileName(ext){ var f = [(typeof mfuFltLabel === 'function') ? mfuFltLabel() : '', (typeof expScopeLabel === 'function') ? expScopeLabel() : ''].filter(Boolean).join(' \u00b7 ');    return xName('التحديث-الأسبوعي-قارئات-البطاقات-' + dayKey() + (f ? '-' + f.replace(/[\\/:*?"<>|\u00b7]+/g, '-').replace(/\s+/g, '-') : '') + '.' + ext); }
 
 function mfuXlsx(){
   toast(t('يُجهَّز ملف إكسل…'));
@@ -32,14 +32,14 @@ function mfuXlsx(){
     if (!ok){ toast(t('تعذّر تحميل محرّك إكسل — تحقّق من الشبكة')); return false; }
     var R = mfuReport(), wb = XLSX.utils.book_new();
     if (!expGate('إكسل', mfuReportCheck(R))) return false;
-    MFU.sections.forEach(function(sc){
+    mfuSecs().forEach(function(sc){
       var rows = [sc[2]].concat(mfuRowsOf(R, sc[0]));
       var ws = XLSX.utils.aoa_to_sheet(rows);
       ws['!cols'] = sc[2].map(function(_, i){ var wd = 10; rows.forEach(function(r){ wd = Math.max(wd, Math.min(50, String(r[i] == null ? '' : r[i]).length + 2)); }); return { wch:wd }; });
       if (!wb.Workbook) wb.Workbook = { Views:[{ RTL:true }] };
       XLSX.utils.book_append_sheet(wb, ws, sc[1].replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 30));
     });
-    XLSX.writeFile(wb, mfuFileName('xlsx'));
+    XLSX.writeFile(xBook(wb), xName(mfuFileName('xlsx')));
     logEvent('تصدير التحديث الأسبوعي — إكسل', ''); toast(t('صُدّر ملف إكسل'));
     return true;
   }).catch(function(e){ softErr('xlsx', e, ''); toast(t('تعذّر التصدير')); return false; });
@@ -56,7 +56,7 @@ function mfuPrintHtml(R, F){
   var tbl = function(head, rows){ return '<table><thead><tr>' + head.map(function(h){ return '<th>' + e(h) + '</th>'; }).join('') + '</tr></thead><tbody>'
     + (rows.length ? rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + e(c) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '">—</td></tr>') + '</tbody></table>'; };
   var FF = '"Abar Mid","Readex Pro","Segoe UI",Tahoma,Arial,sans-serif';
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + e(mfuFileName('pdf')) + '</title>'
+  return xHtml('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + e(mfuFileName('pdf')) + '</title>'
     + '<style>' + readexFace() + '</style>'
     + '<style>' + fontsFace(F) + '@page{size:A4 landscape;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}'
     + 'body{font-family:' + FF + ';color:#4A1D4F;background:#FBF7F4;margin:0}'
@@ -71,10 +71,10 @@ function mfuPrintHtml(R, F){
     + '</style></head><body>'
     + '<div class="pg cover"><img class="logo" src="' + PV.AGCY_LOGO + '" alt=""><h1>التقدم في الأعمال — بطاقة الزائر</h1><h2>مركز معلومات الهيئة</h2><p>' + e(R.hijri) + ' · ' + e(R.greg) + '</p>'
     + '<div class="ft"><span>' + e(R.greg) + '</span><span>دربيل</span></div></div>'
-    + MFU.sections.map(function(sc, i){ return '<div class="pg"><h3>' + e(mfuSecTitle(R, sc)) + '</h3>' + tbl(sc[2], mfuRowsOf(R, sc[0]))
+    + mfuSecs().map(function(sc, i){ return '<div class="pg"><h3>' + e(mfuSecTitle(R, sc)) + '</h3>' + tbl(sc[2], mfuRowsOf(R, sc[0]))
         + '<div class="ft"><span>' + e(R.greg) + ' \u00b7 ' + (i + 2) + '</span><span>صدر من نظام دربيل ' + e(R.ver) + '</span></div></div>'; }).join('')
     + '<div class="pg end"><img class="logo" src="' + PV.AGCY_LOGO + '" alt=""><h1>شكرًا</h1></div>'
-    + '</body></html>';
+    + '</body></html>');
 }
 function mfuPdf(){
   var R0 = mfuReport(); if (!expGate('PDF', mfuReportCheck(R0))) return false;
@@ -128,10 +128,10 @@ function mfuDocxXml(R){
   var body = para('التحديث الدوري — مسار القارئات', { b:1, sz:48, c:'4A1D4F', jc:'center', after:80 })
     + para('مشروع بطاقة الزائر', { sz:30, c:'C8943E', jc:'center', after:60 })
     + para(R.hijri + ' — ' + R.greg, { sz:22, c:'86432B', jc:'center', after:360 })
-    + MFU.sections.map(function(sc){ return para(mfuSecTitle(R, sc), { b:1, sz:30, c:'C8943E', after:80 }) + table(sc[2], mfuRowsOf(R, sc[0])) + para('', { after:200 }); }).join('')
+    + mfuSecs().map(function(sc){ return para(mfuSecTitle(R, sc), { b:1, sz:30, c:'C8943E', after:80 }) + table(sc[2], mfuRowsOf(R, sc[0])) + para('', { after:200 }); }).join('')
     + para('صدر من نظام دربيل — ' + R.ver + ' — ' + R.greg, { sz:16, c:'7F8C8D' });
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body
-    + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>';
+  return xWord('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body
+    + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>');
 }
 function mfuDocx(){
   try { return mfuDocx0(); } catch (e){ softErr('docx', e, ''); toast(t('تعذّر التصدير')); return false; }
@@ -143,7 +143,7 @@ function expBadText(v){ var x = String(v == null ? '' : v); var m = x.match(/\bN
 function mfuReportCheck(R){
   var iss = [];
   (R.kpis || []).forEach(function(k){ var b = expBadText(k[1]) || expBadText(k[2]); if (b) iss.push(t('المؤشر') + ' «' + k[0] + '»: ' + b); });
-  MFU.sections.forEach(function(sc){
+  mfuSecs().forEach(function(sc){
     var head = sc[2], rows = mfuRowsOf(R, sc[0]) || [];
     rows.forEach(function(r, i){
       if (!Array.isArray(r)){ iss.push(sc[1] + ' — ' + t('صف غير صالح')); return; }

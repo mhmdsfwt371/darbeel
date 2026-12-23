@@ -5,7 +5,7 @@ function zoneList(){
   return out.sort(arCmp);
 }
 
-function zoneOptions(){
+function zoneOptions(){ if (prjGen()) return prjZones().concat(zoneList().filter(function(z){ return prjZones().indexOf(z) < 0; }));
   var out = PV.MX_ZONES.slice();
   var add = function(z){ z = String(z || '').trim(); if (z && out.indexOf(z) < 0) out.push(z); };
   ['تلماز', 'ميزاف', 'مواقع التوجيه', 'المسرح الكبير'].forEach(add);
@@ -142,7 +142,7 @@ PAGE.pts = { m:'التخطيط', t:'نقاط المراحل',
     if (cur === 'install') return head + (function(){
 
     return '<div class="grid cols-2" style="align-items:start">'
-      + [['cor','الممر'],['camp','المجمع']].map(function(g){
+      + (prjGen() ? [['cor','الممر']] : [['cor','الممر'],['camp','المجمع']]).map(function(g){
           var L = itemsList().filter(function(x){ return x.z === g[0]; });
           return '<div>' + cardFlush(t(g[1]) + ' — ' + nm(L.length) + ' ' + t('قطعة'),
             L.length

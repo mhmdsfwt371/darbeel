@@ -61,7 +61,9 @@ function svSave(next){
     return;
   }
 
-  if (reached){
+  if (reached && prjGen()){ if (fmStop('sv')) return; }
+  else if (reached){
+    if (qNeed(s, 'sv').length && fmStop('sv')) return;
     var need = [];
     if (!FORM.mount) need.push('نوع التركيب');
     if (!FORM.power) need.push('مصدر الكهرباء');
@@ -90,7 +92,7 @@ function svSave(next){
       return;
     }
   }
-  jmrFormApply(s);
+  if (!prjGen()) jmrFormApply(s);
   var rec = {
     id:s.id, by:STATE.meta.name || '', at:Date.now(),
     mount:FORM.mount, power:FORM.power, height:cfgN(FORM.height), cable:cfgN(FORM.cable),
@@ -101,6 +103,7 @@ function svSave(next){
   if (!reached){ var pv = STATE.recs[s.id]; rec.why = FORM.why; rec.tries = (pv && svStuck(pv) ? (+pv.tries || 1) : 0) + 1; rec.stuckSince = (pv && svStuck(pv) && (+pv.stuckSince || +pv.at)) || Date.now(); }
   else rec.chalCats = locOnly(s) ? [] : chalCats({ chals:FORM.chals }).filter(function(k){ return k !== 'review'; });
   SV_EXTRA_KEYS.forEach(function(k){ if (FORM[k] !== '' && FORM[k] != null) rec[k] = FORM[k]; });
+  if (reached && qOf(s, 'sv').length) rec.q = qTake(s, 'sv'); if (prjGen()){ ['mount', 'power', 'height', 'cable'].forEach(function(k){ delete rec[k]; }); }
   var nowCt = Date.now(), whoCt = STATE.meta.name || '';
   if (FORM.ctypeT && rec.ctype){ rec.ctypeBy = whoCt; rec.ctypeAt = nowCt; } if (FORM.tbarT && rec.tbar !== '' && rec.tbar != null){ rec.tbarBy = whoCt; rec.tbarAt = nowCt; } delete FORM.ctypeT; delete FORM.tbarT;
   if (rec.ctype !== 'ترددي') delete rec.tbar;

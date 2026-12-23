@@ -1,6 +1,6 @@
 /* The survey form: basic fields first and details on demand, prefix generation, automatic photo checks, and the draft that survives iOS closing the page. */
 var SV_MORE = false;
-function svExtra(s){
+function svExtra(s){ if (prjGen()) return '';
   var isCamp = s.type === 'مجمع';
 
   var isWide = s.type === 'ممر' || s.type === 'جسر' || s.type === 'محطة' || s.type === 'بوابة';

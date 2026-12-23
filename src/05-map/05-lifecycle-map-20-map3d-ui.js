@@ -56,7 +56,7 @@ function m3uiLegendBtn(){
     + (S.lg ? '<div class="map-legend">' + legendRows() + '</div>' : '');
 }
 
-function m3uiViewList(){ try { return JSON.parse(localStorage.getItem('drb.m3views') || '[]') || []; } catch (e){ LS_ERR = e; return []; } }
+function m3uiViewList(){ try { return JSON.parse(LSP.getItem('drb.m3views') || '[]') || []; } catch (e){ LS_ERR = e; return []; } }
 function m3uiViews(){
   var S = m3uiState(); if (!S.views) return '';
   var Z = [['البساتين', 'البساتين'], ['التلال', 'التلال'], ['المروج', 'المروج'], ['كاميرات المتابعة', 'منشأة المدرجات'], ['مراكز التوجيه', 'مراكز التوجيه']];
@@ -84,6 +84,6 @@ function m3uiViewSave(name){
   if (!M3 || !name) return false;
   var V = m3uiViewList(), c = M3.getCenter();
   V.push({ n:String(name).slice(0, 40), c:[+c.lng.toFixed(6), +c.lat.toFixed(6)], z:+M3.getZoom().toFixed(2), p:Math.round(M3.getPitch()), b:Math.round(M3.getBearing()) });
-  try { localStorage.setItem('drb.m3views', JSON.stringify(V.slice(-12))); } catch (e){ LS_ERR = e; return false; }
+  try { LSP.setItem('drb.m3views', JSON.stringify(V.slice(-12))); } catch (e){ LS_ERR = e; return false; }
   return true;
 }

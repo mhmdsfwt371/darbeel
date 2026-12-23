@@ -71,7 +71,7 @@ function dsBento(SC){
     + '<button type="button" class="ds-b wide edge" data-svlist="bento|today"><div class="k">' + esc(t('زيارات اليوم')) + '</div><div class="v num">' + nm(tv.length) + '</div><div class="hint" style="margin:0">' + esc(today) + '</div></button>'
     + '<button type="button" class="ds-b ring" data-svlist="bento|closed"><svg class="ds-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="' + R + '"/><circle class="fg" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + len.toFixed(1) + '" style="--len:' + len.toFixed(1) + ';--off:' + (len * (1 - pc / 100)).toFixed(1) + '"/></svg>'
     +   '<div><div class="k">' + esc(t('مُركّبة أو سُلِّمت')) + '</div><div class="v num">' + nm(pc) + '\u066A</div><div class="hint" style="margin:0">' + nm(closed) + ' / ' + nm(n) + '</div></div></button>'
-    + '<button type="button" class="ds-b" data-svlist="pipe|taf"><div class="k">' + esc(t('بانتظار إدارة التوجيه')) + '</div><div class="v num">' + nm(C.by.taf.length) + '</div>' + (C.late.taf ? '<span class="ds-late">' + nm(C.late.taf) + ' ' + esc(t('متوقّفة')) + '</span>' : '') + '</button>'
+    + (prjGen() ? '' : '<button type="button" class="ds-b" data-svlist="pipe|taf"><div class="k">' + esc(t('بانتظار إدارة التوجيه')) + '</div><div class="v num">' + nm(C.by.taf.length) + '</div>' + (C.late.taf ? '<span class="ds-late">' + nm(C.late.taf) + ' ' + esc(t('متوقّفة')) + '</span>' : '') + '</button>')
     + '</div>';
 }
 

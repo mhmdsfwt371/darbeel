@@ -57,7 +57,7 @@ function presenceFetch(force){
     capSeen(sn, 500, 'حضور الأجهزة');
     FB.readCount = (FB.readCount || 0) + sn.size;
     STATE.presence = STATE.presence || {};
-    sn.forEach(function(d){ STATE.presence[d.id] = d.data(); });
+    sn.forEach(function(d){ if (!usrOut(d.data())) STATE.presence[d.id] = d.data(); });
     if (CUR === 'sys') render(1);
     return sn.size;
   }).catch(function(e){ softErr('سحب نسخ الأجهزة', e, ''); return 0; });

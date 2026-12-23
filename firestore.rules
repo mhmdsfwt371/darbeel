@@ -230,5 +230,23 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /misc/{id} { allow read, write: if false; }
+    // Other projects: every record lives under its own project, and only its people reach it.
+    function prjTeam(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('team', []); }
+    function inPrj(pid)   { return ok() && (myRank() >= 90 || prjTeam(pid).size() == 0 || request.auth.uid in prjTeam(pid)); }
+    function prjMoney(c)  { return c in ['purchases', 'ipc', 'accounts', 'bonus']; }
+    function prjLog(c)    { return c in ['events', 'hbev']; }
+    function prjPlan(c)   { return c in ['settings', 'baseline', 'newsites', 'sites', 'changes', 'teams', 'risks']; }
+    function prjOpen(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('closed', '') == ''; }
+    match /projects/{pid} {
+      allow read: if ok();
+      allow create, update: if mgr();
+      allow delete: if isBoss();
+      match /{c}/{id} {
+        allow read: if inPrj(pid) && (!prjMoney(c) || mgr() || role() in ['exec', 'buyer', 'acct']);
+        allow create: if inPrj(pid) && prjOpen(pid) && (prjLog(c) || (prjMoney(c) ? (mgr() || role() in ['buyer', 'acct']) : prjPlan(c) ? (mgr() || myRank() >= 70) : canW()));
+        allow update: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && (prjMoney(c) || prjPlan(c) ? mgr() : canW());
+        allow delete: if inPrj(pid) && !prjLog(c) && mgr();
+      }
+    }
   }
 }

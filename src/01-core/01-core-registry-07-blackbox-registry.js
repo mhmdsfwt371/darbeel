@@ -114,9 +114,10 @@ var SITES_RAW = {"z":["البساتين","التلال","المدرجات","من
 
 function regEmpty(R){ return !R || !Array.isArray(R.g) || !Array.isArray(R.p) || !(R.g.length + R.p.length); }
 function regLocal(){
-  try { var v = localStorage.getItem('drb.reg'); return v ? JSON.parse(v) : null; }
+  try { var v = LSP.getItem('drb.reg'); return v ? JSON.parse(v) : null; }
   catch (e){ LS_ERR = e; return null; }
 }
+if (prjGen()) SITES_RAW = { z:[], t:[], w:[], co:[], dm:[], g:[], p:[] };
 if (regEmpty(SITES_RAW)) SITES_RAW = regLocal() || { z:[], t:[], w:[], co:[], dm:[], g:[], p:[] };
 
 function regDecode(d){
@@ -136,13 +137,13 @@ function regEnsure(){
     if (!d || regEmpty(d)) return;
     var cur = regLocal();
     if (!cur || cur.ver !== d.ver){
-      try { localStorage.setItem('drb.reg', JSON.stringify(d)); lsSet('drb14.regver', d.ver || ''); } catch (e){ LS_ERR = e; softErr('تخزين سجل النقاط', e, ''); }
+      try { LSP.setItem('drb.reg', JSON.stringify(d)); lsSet('drb14.regver', d.ver || ''); } catch (e){ LS_ERR = e; softErr('تخزين سجل النقاط', e, ''); }
     } else if (cur && cur.ver && lsGet('drb14.regver') !== cur.ver){ lsSet('drb14.regver', cur.ver); }
     if (regEmpty(SITES_RAW) && typeof location !== 'undefined') location.reload();
   }).catch(function(e){ softErr('سجل النقاط', e, ''); }).then(function(){ regEnsure.busy = 0; if (CUR === 'exp') render(1); });
 }
 
-function zoneOf(z, name){
+function zoneOf(z, name){ if (prjGen()) return z || '';
   if (z === 'التلال' || z === 'مبنى السرو') return 'التلال';
   if (z === 'البساتين' || z === 'المدرجات' || z === 'منشآت التسكين') return 'البساتين';
 

@@ -8,7 +8,7 @@ function rbFavSave(name, shared){
     logEvent('مفضّلة تقارير مشتركة — ' + name + ' — ' + q); return true;
   }
   var L = rbFavLocal().filter(function(x){ return x.name !== name; }); L.push(f);
-  try { localStorage.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; }
+  try { LSP.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; }
   logEvent('مفضّلة تقارير — ' + name + ' — ' + q); return true;
 }
 
@@ -16,7 +16,7 @@ function rbFavPin(i){
   var all = rbFavs(), f = all[+i]; if (!f) return false;
   if (f.shared){ if (!rbFavMayShare()){ toast(t('المفضّلة المشتركة للمهندس فما فوق')); return false; }
     CFG.lists.rbFav = rbFavShared().map(function(x){ if (x.name === f.name) x.pin = !x.pin; delete x.shared; return JSON.stringify(x); }); cfgPushSoon('lists'); CFG_VER = (typeof CFG_VER === 'number' ? CFG_VER : 0) + 1; return true; }
-  var L = rbFavLocal().map(function(x){ if (x.name === f.name) x.pin = !x.pin; return x; }); try { localStorage.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; } return true;
+  var L = rbFavLocal().map(function(x){ if (x.name === f.name) x.pin = !x.pin; return x; }); try { LSP.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; } return true;
 }
 
 function rbPresetsAdd(){
@@ -24,7 +24,7 @@ function rbPresetsAdd(){
   var L = rbFavLocal(), n = 0, keep = rbState().sel;
   rbPresets().forEach(function(p){ if (have[p.name]) return; rbState().sel = Object.assign({}, p.sel); L.push({ name:p.name, q:rbSentence(), sel:Object.assign({}, p.sel), at:Date.now(), by:STATE.meta.name || '', pin:true }); n++; });
   rbState().sel = keep;
-  try { localStorage.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; }
+  try { LSP.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; }
   if (n) logEvent('التقارير الجاهزة أُضيفت — ' + n);
   return n;
 }
@@ -35,7 +35,7 @@ function rbFavDel(i){
     if (!rbFavMayShare()){ toast(t('المفضّلة المشتركة للمهندس فما فوق')); return false; }
     CFG.lists.rbFav = rbFavShared().filter(function(x){ return x.name !== f.name; }).map(function(x){ delete x.shared; return JSON.stringify(x); }); cfgPushSoon('lists'); CFG_VER = (typeof CFG_VER === 'number' ? CFG_VER : 0) + 1; return true;
   }
-  var L = rbFavLocal().filter(function(x){ return x.name !== f.name; }); try { localStorage.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; } return true;
+  var L = rbFavLocal().filter(function(x){ return x.name !== f.name; }); try { LSP.setItem('drb14.rbFav', JSON.stringify(L)); } catch (e){ LS_ERR = e; } return true;
 }
 
 function rbPopKey(pop, r){

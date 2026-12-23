@@ -3,10 +3,10 @@ var FB_PLAN = 'blaze';
 var DEV_ID = (function(){
   try {
     var k = 'drb14.dev';
-    var v = localStorage.getItem(k);
+    var v = LSP.getItem(k);
     if (!v){
       v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      localStorage.setItem(k, v);
+      LSP.setItem(k, v);
     }
     return v;
   } catch(e){ return 'd' + Math.random().toString(36).slice(2, 10); }
@@ -474,7 +474,7 @@ var FB = {
     return { recs:'recs', inss:'inss', tasks:'tasks', moves:'inventory',
              buys:'purchases', cfg:'settings', users:'users',
              evlog:'events', diss:'dismantles', newsites:'newsites',
-             coreqs:'coreqs', fixreqs:'fixreqs', bugs:'bugs', sites:'sites', ships:'ships',
+             coreqs:'coreqs', projects:'projects', fixreqs:'fixreqs', bugs:'bugs', sites:'sites', ships:'ships',
              vehicles:'vehicles', vehAsn:'vehAsn', accounts:'accounts', photos:'photos', photoblobs:'photoblobs',
              stats:'stats', teams:'teams', baseline:'baseline',
              changes:'changes', hse:'hse', ncr:'ncr', ipc:'ipc', bonus:'bonus',
@@ -493,7 +493,7 @@ var FB = {
   putOne: function(it){
     var ref = DB.col(FB.colOf(it.kind)).doc(String(it.id));
     if (it.v === null) return ref.delete();
-    return ref.set(FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:true });
+    return ref.set(FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:it.kind !== 'projects' });
   },
 
   sameDoc: function(mine, theirs){
@@ -548,7 +548,7 @@ var FB = {
       var col = { recs:'recs', inss:'inss', tasks:'tasks', moves:'inventory',
                   buys:'purchases', cfg:'settings', users:'users',
                   evlog:'events', diss:'dismantles', newsites:'newsites',
-                  coreqs:'coreqs', fixreqs:'fixreqs', bugs:'bugs', sites:'sites', ships:'ships',
+                  coreqs:'coreqs', projects:'projects', fixreqs:'fixreqs', bugs:'bugs', sites:'sites', ships:'ships',
                   vehicles:'vehicles', vehAsn:'vehAsn', accounts:'accounts', photos:'photos', photoblobs:'photoblobs',
                   stats:'stats', teams:'teams', baseline:'baseline',
                   changes:'changes', hse:'hse', ncr:'ncr', ipc:'ipc', bonus:'bonus',
@@ -556,7 +556,7 @@ var FB = {
       if (!col){ console.warn('نوع بلا مجموعة: ' + it.kind); col = 'misc'; }
       var ref = DB.col(col).doc(String(it.id));
       if (it.v === null) w.delete(ref);
-      else w.set(ref, FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:true });
+      else w.set(ref, FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:it.kind !== 'projects' });
     });
     return w.commit();
   },
@@ -597,7 +597,7 @@ var FB = {
   },
 
   legacyDone: function(){
-    try{ return localStorage.getItem('drb14.legacy') === '1'; }catch(e){ return false; }
+    try{ return LSP.getItem('drb14.legacy') === '1'; }catch(e){ return false; }
   },
 
   pullStatic: function(force){
@@ -731,7 +731,7 @@ var FB = {
         FB.feed('users', function(){ return true; }, function(){ return DB.col('users').limit(300); }, function(sn, full){
           FB.readCount = (FB.readCount || 0) + sn.size;
           if (!STATE.users) STATE.users = {};
-          sn.forEach(function(d){ STATE.users[d.id] = d.data(); });
+          sn.forEach(function(d){ var u = d.data(); if (usrOut(u)) return; STATE.users[d.id] = u; });
           FB.readCount = (FB.readCount || 0) + sn.size;
         }, function(e){ softErr('سحب المستخدمين', e, 'تعذّر سحب الحسابات — الشاشة قد تظهر ناقصة'); }, {});
 

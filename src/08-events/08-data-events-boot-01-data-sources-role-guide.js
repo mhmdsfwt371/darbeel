@@ -111,7 +111,7 @@ function pageTick(id){
   if (Object.keys(u.n).length > 60) return;
   try { lsSet('drb14.pg', JSON.stringify(u)); } catch (e){  PV.PG_USE.noStore = 1; }
 }
-function seesRaw(id){ if (id === 'home') return true; var n = R().nav; var cap = PAGE_CAP[id]; if (cap && !may(cap)) return false;
+function seesRaw(id){ if (id === 'home') return true; if (PV.GEN_OFF[id] && prjGen()) return false; if (PV.EV_SEE[id]) return PV.EV_SEE[id].indexOf(effRole(ROLE)) > -1 && !(typeof roleOnly === 'function' && roleOnly()); if (PV.PRJ_ONLY[id] && !prjGen()) return false; var n = R().nav; var cap = PAGE_CAP[id]; if (cap && !may(cap)) return false;
   return n === '*' || n.indexOf(id) > -1;
 }
 function seesPage(id){

@@ -114,7 +114,7 @@ function svdXls(){
 }
 
 function svdLite(){ PV.SVD_LITE = 1; try { return svdashBody(); } finally { PV.SVD_LITE = 0; } }
-function svdashBody(){
+function svdashBody(){ if (prjGen()) return qTotals();
   SVD_MEMO = null;
   var R = svdPool(), c = SVD_CARDS.filter(function(x){ return x.k === SVD_PICK; })[0];
   var rooms = R.reduce(function(a, o){ return a + (o.camp ? o.rooms : 0); }, 0);

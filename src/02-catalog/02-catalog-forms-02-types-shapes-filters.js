@@ -95,7 +95,7 @@ function taxCalc(x){
   else g = TAX_G.indexOf(z) > -1 ? z : 'البساتين';
   return { g:g, t:t };
 }
-function taxOf(x){
+function taxOf(x){ if (prjGen()) return { g:(x && x.zone) || '', t:x ? (typesList()[x.type] || {}).l || x.type : '' };
   if (!x) return { g:'', t:'' };
   var ctC = ((STATE.recs || {})[x.id] || {}).ctype || '';
   if (x._tax && x._taxV === PV.TAX_V && x._taxC === ctC) return x._tax;
@@ -129,6 +129,7 @@ var CAT_DEF = {
   'حساس حرارة ورطوبة': { l:'حساسات الحرارة والرطوبة', i:'\u{1F321}', c:'#F472B6', s:'drop' }
 };
 
+if (prjGen()){ CAT_DEF = prjTypes(); TYPE_SHAPE_DEF = {}; TAX_G = prjZones(); TAX_T = Object.keys(CAT_DEF).map(function(k){ return CAT_DEF[k].l; }); PV.TAX_DEF = {}; Object.keys(CAT_DEF).forEach(function(k){ PV.TAX_DEF[CAT_DEF[k].l] = CAT_DEF[k]; }); PV.TAX_ALIAS = {}; }
 var CAT_DEF_BASE = JSON.parse(JSON.stringify(CAT_DEF));
 
 var FILT = { zone:'', type:'', work:'', life:'', route:'', floor:'', mck:'', mcr:'' };
@@ -149,7 +150,7 @@ function tardBarStats(zone){
   });
   return o;
 }
-function tardBarHtml(){
+function tardBarHtml(){ if (prjGen()) return '';
   var S = tardBarStats();
   var pill = function(n, l, c){ return '<span class="pill" style="border-color:' + c + ';color:' + c + '"><b class="num">' + nm(n) + '</b> ' + esc(t(l)) + '</span>'; };
   return '<div class="card" style="margin:0 0 10px;border-inline-start:4px solid #F59E0B"><div class="hint" style="margin:0 0 2px">' + esc(t('المجمعات')) + ' \u00b7 ' + esc(t('من المسح الميداني')) + '</div>'
@@ -176,9 +177,9 @@ function ctSrc(r, key){
 }
 function ctypeSrc(x){ return x ? ctSrc((STATE.recs || {})[x.id], 'ctype') : null; }
 
-function tardHills(x){ return !!x && x.type === 'مجمع' && x.zone === 'التلال'; }
+function tardHills(x){ if (prjGen()) return false; return !!x && x.type === 'مجمع' && x.zone === 'التلال'; }
 function tardGates(x){ var ts = x ? ctSrc((STATE.recs || {})[x.id], 'tbar') : null, n = ts && ts.field ? Math.floor(+ts.v || 0) : 0; return n > 0 ? n : 0; }
-function siteTard(x){
+function siteTard(x){ if (prjGen()) return false;
   if (!x) return false;
   if (tardHills(x)){ var r = (STATE.recs || {})[x.id]; return !!(r && !r.deleted && r.ctype === 'ترددي' && tardGates(x) > 0); }
   var cs = ctypeSrc(x); return !!(cs && cs.field && cs.v === 'ترددي');
@@ -259,7 +260,7 @@ function floorName(v){ return v == null ? '' : 'الدور ' + (PV.FLOOR_NAMES[v
 
 function isJmr(x){ return !!x && (/-STD-/.test(String(x.id || '')) || x.zone === 'المدرجات' || /المدرجات/.test(String(x.name || ''))); }
 
-function jmrFloorAsk(x){ return !!x && (x.type === 'جسر' || x.type === 'كاميرا') && isJmr(x); }
+function jmrFloorAsk(x){ if (prjGen()) return false; return !!x && (x.type === 'جسر' || x.type === 'كاميرا') && isJmr(x); }
 function siteGate(x){
   if (!x) return null;
   if (x.gate === 'مدخل' || x.gate === 'مخرج') return x.gate;

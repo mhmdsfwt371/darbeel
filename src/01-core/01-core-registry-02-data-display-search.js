@@ -36,6 +36,8 @@ var DATA = {
   suppliers:['مورّد الأجهزة','مورّد الكابلات','مورّد الهياكل المعدنية','مورّد الطاقة']
 };;
 
+if (prjGen()) DATA.items = prjItems();
+
 var PAGE = {};
 
 PV.BDI_TOK = /[A-Za-z0-9][A-Za-z0-9._:\/-]*[A-Za-z0-9]|[A-Za-z0-9]/g;

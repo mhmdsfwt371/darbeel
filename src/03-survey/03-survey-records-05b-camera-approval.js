@@ -8,7 +8,7 @@ PV.CAP_KEYS = [
 PV.CAP_WHY = ['الموقع غير صحيح', 'النوع أو الطراز غير مطابق', 'لا تعمل', 'سبب آخر'];
 PV.CAP_COL = { ok:'#22C55E', no:'#BE123C', '':'#94A3B8' };
 
-function capScope(x){
+function capScope(x){ if (prjGen()) return false;
   if (!x) return false;
   if (typeof onlyPass === 'function') return onlyPass(x, [PV.CAP_GROUP]);
   return typeof taxOf === 'function' && (taxOf(x) || {}).g === PV.CAP_GROUP;

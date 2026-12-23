@@ -3,8 +3,8 @@ function arCmp(a, b){ return (arCmp.c || (arCmp.c = new Intl.Collator('ar'))).co
 var EXP = {};
 var DB = {
   ready: function(){ return !!(FB.ready && FB.db); },
-  col:   function(name){ return FB.db.collection(name); },
-  doc:   function(name, id){ return FB.db.collection(name).doc(id); },
+  col:   function(name){ return FB.db.collection(prjCol(name)); },
+  doc:   function(name, id){ return FB.db.collection(prjCol(name)).doc(id); },
   batch: function(){ return FB.db.batch(); },
   tx:    function(fn){ return FB.db.runTransaction(fn); },
 
@@ -15,7 +15,7 @@ var DB = {
 
 var ROLL_LAST = 0, ROLL_PUSH = 0;
 
-function dayKey(ts){ return new Date((+ts || Date.now()) + 10800000).toISOString().slice(0, 10); }
+function dayKey(ts){ ts = +ts || Date.now(); return new Date(ts + tzOff(ts)).toISOString().slice(0, 10); }
 
 function rollupToday(force){
   var now = Date.now();
@@ -208,7 +208,7 @@ function liveSmallTail(watch, scope, sig0){
     watch('msgs', function(id, v){ STATE.msgs = STATE.msgs || {}; if (v){ var fresh = !STATE.msgs[id]; STATE.msgs[id] = v; if (fresh && typeof chIncoming === 'function') chIncoming(v); } }, 400, ['_at', '>', Date.now() - 7 * 86400000]);
     watch('users', function(id, v){
       STATE.users = STATE.users || {};
-      if (v) STATE.users[id] = v; else delete STATE.users[id];
+      if (v && !usrOut(v)) STATE.users[id] = v; else delete STATE.users[id];
       taxUsersChanged();
 
       if (v && id === STATE.meta.uid) roleWatch(v);

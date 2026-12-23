@@ -58,7 +58,7 @@ function actRoleOf(name){
   var r = ''; Object.keys(STATE.users || {}).forEach(function(k){ var u = STATE.users[k] || {}; if (u.name === name) r = u.role || ''; });
   return r;
 }
-function actWhen(ts){ return ts ? dayKey(ts) + ' ' + new Date(ts + 10800000).toISOString().slice(11, 16) : '\u2014'; }
+function actWhen(ts){ return ts ? dayKey(ts) + ' ' + new Date(ts + tzOff(ts)).toISOString().slice(11, 16) : '\u2014'; }
 
 function actFetch(){
   if (typeof FB === 'undefined' || !FB.ready || !FB.db || PV.ACT.busy){ toast(t('الاتصال بالقاعدة غير جاهز')); return; }
@@ -111,7 +111,7 @@ function actBody(){
   var opt = function(v, cur, label){ return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; };
   var zones = {}, ptypes = {}, people = {};
   actRows(list.slice()).forEach(function(r){ if (r.zone) zones[r.zone] = 1; if (r.ptype) ptypes[r.ptype] = 1; people[r.who] = 1; });
-  ['البساتين', 'التلال', 'المروج', 'المدرجات'].forEach(function(z){ zones[z] = 1; });
+  (prjGen() ? prjZones() : ['البساتين', 'التلال', 'المروج', 'المدرجات']).forEach(function(z){ zones[z] = 1; });
   var sel = function(key, cur, items, lblAll){ return '<label style="display:flex;flex-direction:column;gap:2px;min-width:150px;flex:1"><span class="hint" style="margin:0">' + esc(t(lblAll)) + '</span><select data-actf="' + key + '">' + opt('', cur, '\u2014 ' + t('الكل') + ' \u2014') + items.join('') + '</select></label>'; };
   var sp = function(k, l){ return '<button type="button" class="chip' + (A.span === k ? ' on' : '') + '" data-actspan="' + k + '">' + esc(t(l)) + '</button>'; };
   var h = '<p class="lede" style="margin:0 0 10px">' + esc(t('كم عمل كل واحدٍ، بأي نوع، وفي كم نقطةٍ مختلفة — لا كم مرة. الفترة من')) + ' <b>' + esc(dayKey(R.from)) + '</b> ' + esc(t('إلى')) + ' <b>' + esc(dayKey(R.to)) + '</b>.</p>'

@@ -146,10 +146,10 @@ function wfDiagram(){
     + '.wf-br{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px;border:1px dashed var(--line, #44506a);border-radius:12px}'
     + '.wf-br .wf-st{flex:0 1 240px}.wf-why{margin:8px 0 0}'
     + '@media (max-width:640px){.wf-st{max-width:none;flex-basis:100%}.wf-ar{transform:rotate(-90deg);margin:0 auto}}</style>';
-  var branch = '<div class="wf-br"><span class="hint" style="margin:0">' + esc(t('إن رفضتها إدارة التوجيه:')) + '</span>' + step('minback')
+  var branch = prjGen() ? '' : '<div class="wf-br"><span class="hint" style="margin:0">' + esc(t('إن رفضتها إدارة التوجيه:')) + '</span>' + step('minback')
     + '<span class="hint" style="margin:0;flex:1 1 220px">' + esc(t('تتوقّف ولا تُركَّب حتى تتراجع إدارة التوجيه عن قرارها، أو تُضاف بديلتُها إن كان مكانُها غير صحيح.')) + '</span></div>';
   return card('' + t('رسم الدورة — بألوان الخريطة نفسِها'), css
-    + row('دورة الزيارة', ['todo', 'assigned', 'visited', 'minwait', 'ready'], 'خطوة «اعتماد إدارة التوجيه» لنقاط الممرات في البساتين والتلال وحدها؛ والمجمعات والمدرجات والقطار تنتقل من الاعتماد التقني إلى «معتمدة» مباشرة. والرَّد من المهندس يعيدها إلى «تحتاج زيارةً أخرى» ثم تعود مسارَها.', branch)
+    + row('دورة الزيارة', ['todo', 'assigned', 'visited', 'minwait', 'ready'].filter(function(k){ return k !== 'minwait' || !prjGen(); }), 'خطوة «اعتماد إدارة التوجيه» لنقاط الممرات في البساتين والتلال وحدها؛ والمجمعات والمدرجات والقطار تنتقل من الاعتماد التقني إلى «معتمدة» مباشرة. والرَّد من المهندس يعيدها إلى «تحتاج زيارةً أخرى» ثم تعود مسارَها.', branch)
     + row('دورة التركيب', ['ready', 'sched', 'installed'], 'لا جدولة قبل اعتماد الحل، ولا نقاط قبل اعتماد التدقيق.')
     + row('بعد التركيب', ['installed', 'maint', 'dis'], 'الصيانة في أثناء الموسم، والفك بعده — كلاهما يُسنَد كما يُسنَد التركيب.')
     + '<div class="chips" style="margin:6px 0 0">' + LIFE_ORDER.map(function(k){
@@ -165,7 +165,7 @@ function wfBody(){
     ['النظام','تُحفَظ الزيارة «بانتظار الاعتماد» — وتظهر فورًا في اعتماد الزيارات ببياناتها الجديدة','svappr'],
     ['المهندس','يعتمد الزيارة فتُغلَق مهمتُها وتُحتسب نقاطُها — أو يردُّها «تحتاج زيارةً أخرى» بسببٍ مكتوب','svappr'],
     ['المشرف','إن رُدَّت وجدها في مهامّه بسبب الرد — يزورها ثانيةً وتُحفَظ جولةً ثانيةً تنتظر الاعتماد','mywork'],
-    ['إدارة التوجيه','نقطة الممر في البساتين والتلال تنتظر بعد الاعتماد التقني قرارَها من بطاقة النقطة على الخريطة: تعتمدها فتنتقل إلى الجدولة، أو ترفضها بسببٍ وتعليقٍ فتتوقّف','mfu']
+    prjGen() ? null : ['إدارة التوجيه','نقطة الممر في البساتين والتلال تنتظر بعد الاعتماد التقني قرارَها من بطاقة النقطة على الخريطة: تعتمدها فتنتقل إلى الجدولة، أو ترفضها بسببٍ وتعليقٍ فتتوقّف','mfu']
   ];
   var install = [
     ['المهندس','بعد اعتماد الزيارة يقترح حلَّها: الأصناف وكمّياتُها من الكتالوج — يدويًّا أو بنمطٍ جاهز','solution'],
@@ -191,7 +191,7 @@ function wfBody(){
   function cyc(title, icon, steps, note){
     var i = 0;
     return card(icon + ' ' + t(title),
-        '<div class="list">' + steps.map(function(st){ i++; return wfStep(i, st[0], st[1], st[2]); }).join('') + '</div>'
+        '<div class="list">' + steps.filter(Boolean).map(function(st){ i++; return wfStep(i, st[0], st[1], st[2]); }).join('') + '</div>'
         + (note ? '<p class="hint" style="margin:10px 0 0">' + esc(t(note)) + '</p>' : ''));
   }
   return wfDiagram()

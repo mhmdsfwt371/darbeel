@@ -24,7 +24,7 @@ function workDays(s0, e0){
   var n = 0;
   for (var d = new Date(a); d <= b; d.setUTCDate(d.getUTCDate() + 1)){
     var wd = d.getUTCDay();
-    if (wd !== 5 && wd !== 6) n++;
+    if (prjGeo().off.indexOf(wd) < 0) n++;
   }
   return n;
 }

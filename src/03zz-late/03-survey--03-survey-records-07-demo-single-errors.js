@@ -89,6 +89,7 @@ function insSave(draft){
     var q = cfgN(FORM.parts[k]);
     if (q > 0){ used[k] = q; n += q; }
   });
+  if (!draft && !insStatusIs(FORM.status, 'متعذّر') && qNeed(s, 'ins').length && fmStop('ins')) return;
   if (!draft && !n && !insStatusIs(FORM.status, 'متعذّر')){ toast(t('سجّل القطع المستهلكة أولًا')); return; }
 
   var prevIns = STATE.inss[s.id], keepRev = !!(s.pilot && prevIns && !prevIns.deleted && prevIns.status && prevIns.status !== 'مسودّة' && !draft);
@@ -96,7 +97,7 @@ function insSave(draft){
     id:s.id, status: draft ? 'مسودّة' : FORM.status,
     by:STATE.meta.name || '', at:Date.now(),
     parts:used, serials:FORM.serials, prefix:FORM.prefix, pts:formPts(),
-    approved:false, photos:Object.keys(FORM.photos)
+    approved:false, q:qTake(s, 'ins', (prevIns || {}).q), redo:(+(prevIns || {}).redo || 0) + ((prevIns || {}).status === 'مُعاد' ? 1 : 0), photos:Object.keys(FORM.photos)
   };
   if (s.pilot && prevIns && insRevs(prevIns).length) nIns.revs = insRevs(prevIns).slice(-30);
   if (keepRev) nIns.revs = insRevs(prevIns).concat([insRevSnap(prevIns)]).slice(-30);
@@ -146,7 +147,7 @@ function svCopyFrom(id){
 
 function formReset(){
   FORM.mount = FORM.power = FORM.height = FORM.cable = FORM.note = FORM.prefix = '';
-  FORM.chals = []; FORM.photos = {}; FORM.parts = {}; FORM.serials = {}; FORM._kit = 0; FORM.why = '';
+  FORM.chals = []; FORM.photos = {}; FORM.parts = {}; FORM.serials = {}; FORM._kit = 0; FORM.why = ''; FORM.q = {};
   FORM.status = ''; FORM.access = 'تم الوصول'; FORM._pre47 = ''; FORM._pre47msg = '';
   SV_EXTRA_KEYS.forEach(function(k){ FORM[k] = ''; });
 }

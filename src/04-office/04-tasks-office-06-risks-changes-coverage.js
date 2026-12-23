@@ -240,7 +240,7 @@ PAGE.exec = { m:'المتابعة', t:'التقارير التنفيذية',
 
       + '<p class="hint">' + esc(t('تفاصيل المورّدين والفواتير في دفتر المشتريات — وهو للمهندس.')) + '</p>';
   })();
-    return head + (function(){
+    return head + execStages() + (function(){
     var S = siteStats(), v = (typeof evm === 'function') ? evm() : null;
     var SC = scores();
     var pay = SC.list.reduce(function(a,e){ return a + e.money; }, 0);
@@ -257,21 +257,21 @@ PAGE.exec = { m:'المتابعة', t:'التقارير التنفيذية',
       + card('الموقف في سطر',
           v
             ? alertBox(v.SPI >= 0.95 && v.CPI >= 0.95 ? 'success' : (v.SPI < 0.9 ? 'error' : 'warn'),
-                'أُنجز ' + nm(Math.round(v.EV)) + ' من ' + nm(v.BAC) + ' — '
-                + t(evmVerdict(v).t) + '. والمتوقَّع عند الإتمام ' + nm(v.EAC)
-                + (v.VAC < 0 ? ' بتجاوزٍ قدره ' + nm(-v.VAC) : ' بوفرٍ قدره ' + nm(v.VAC)) + '.')
+                t('أُنجز') + ' ' + nm(Math.round(v.EV)) + ' ' + t('من') + ' ' + nm(v.BAC) + ' — '
+                + t(evmVerdict(v).t) + '. ' + t('المتوقَّع عند الإتمام') + ' ' + nm(v.EAC)
+                + (v.VAC < 0 ? ' · ' + t('التجاوز') + ' ' + nm(-v.VAC) : ' · ' + t('الوفر') + ' ' + nm(v.VAC)) + '.')
             : alertBox('warn','لم يُجمَّد خط أساسٍ بعد — فلا حكم على الأداء.'),
           btn('التفاصيل','btn-secondary btn-sm',' data-p="evm"'))
 
       + card('الأرقام الكبرى',
           table(['البند','القيمة','الملاحظة'], [
-            ['نطاق المشروع', N(S.total), 'نقطة في أربعة قطاعات'],
+            ['نطاق المشروع', N(S.total), prjGen() ? t('المناطق') + ': ' + nm(prjZones().length) : 'نقطة في أربعة قطاعات'],
             ['تمت الزيارة', N(S.surveyed), S.total ? nm(Math.round(S.surveyed/S.total*100))+'٪' : ''],
             ['أُنجز تركيبًا', N(S.installed), S.total ? nm(Math.round(S.installed/S.total*100))+'٪' : ''],
             ['من يعملون', N(SC.n), 'فنيًّا ومهندسًا'],
             ['مستحق العمل', cfgGet('ph') ? N(Math.round(pay)) : '—', 'محسوب من الأوزان'],
             ['المنصرف على المشتريات', N(buysSpent()), cfgGet('budCap')
-              ? nm(Math.round(buysSpent() / cfgGet('budCap') * 100)) + '٪ من السقف' : '']
+              ? nm(Math.round(buysSpent() / cfgGet('budCap') * 100)) + '٪ ' + t('من السقف') : '']
           ]))
 
       + (!rkOn ? '' : open.length

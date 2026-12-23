@@ -33,11 +33,11 @@ var HO_TPL = {
               pledge:'يُسلَّم النظام متكاملًا في موضعه ويُتأكَّد من عمله بكفاءة.' }
 };
 
-function hoTpl(x){ return HO_TPL[x && x.type] || HO_TPL['مجمع']; }
+function hoTpl(x){ if (prjGen()) return { t:'محضر استلام أعمال', loc:'المكان', to:t(PV.PRJ.client || 'العميل'), pledge:t('يُسلَّم النظام مركّبًا ومربوطًا بالمنصة بعد التأكد من وصول قراءاته.') }; return HO_TPL[x && x.type] || HO_TPL['مجمع']; }
 
-function hoParty(k){ return (CFG.hoParties || {})[k] || PV.HO_PARTIES[k]; }
+function hoParty(k){ if (prjGen()) return t({ owner:PV.PRJ.client || 'العميل', agency:'', contractor:PV.PRJ.contractor || 'المقاول', consultant:PV.PRJ.consultant || '', project:PV.PRJ.name }[k] || ''); return (CFG.hoParties || {})[k] || PV.HO_PARTIES[k]; }
 
-function hoSigners(){
+function hoSigners(){ if (prjGen()) return [['مدير المشروع', 'contractor'], ['مهندس الموقع', 'contractor'], ['ممثل العميل', 'owner']].concat(PV.PRJ.consultant ? [['مهندس الاستشاري', 'consultant']] : []).map(function(x){ return { n:'', role:x[0], org:hoParty(x[1]) }; });
   var L = CFG.hoSigners;
   return (Array.isArray(L) && L.length) ? L : PV.HO_SIGNERS;
 }
@@ -64,13 +64,14 @@ function handDocSite(id){
   var T = hoTpl(s), IT = hoItems(id);
   var end = h ? new Date(h.at + (h.warranty || cfgGet('warranty') || 12) * 30 * 86400000) : null;
   var hijri = function(ms){
+    if (PV.PRJ.geo && PV.PRJ.geo !== 'SA') return fmtDate(ms);
     try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day:'numeric', month:'numeric', year:'numeric' }).format(new Date(ms)); }
     catch (e){ return fmtDate(ms); }
   };
   return '<div class="hdoc">'
 
     + '<div style="text-align:center;line-height:1.7;margin:0 0 10px">'
-    +   '<div>' + esc(t('المملكة العربية السعودية')) + '</div>'
+    +   '<div>' + esc(geoName(PV.PRJ.geo || 'SA')) + '</div>'
     +   '<div><strong>' + esc(hoParty('owner')) + '</strong></div>'
     +   '<div class="hint" style="margin:0">' + esc(hoParty('agency')) + '</div>'
     + '</div>'

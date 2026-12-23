@@ -72,7 +72,7 @@ function mfuReq(){
 }
 
 PV.WDY_SER = [['sv', 'تمت الزيارة', 'var(--min-gold)'], ['ins', 'التركيب', 'var(--min-green)'], ['dis', 'الفك', 'var(--min-teal)'], ['stuck', 'المتعذر', 'var(--min-red)']];
-function wdyHour(ms){ return (new Date(+ms).getUTCHours() + 3) % 24; }
+function wdyHour(ms){ ms = +ms; return new Date(ms + tzOff(ms)).getUTCHours(); }
 function wdyHourLbl(h){ var s = (h < 10 ? '0' : '') + h + ':00'; return LANG === 'en' ? s : s.replace(/\d/g, function(c){ return nm(+c); }); }
 function wdyKeep(){
   var a = +WDY.h1 || 0, b = WDY.h2 == null ? 24 : +WDY.h2;

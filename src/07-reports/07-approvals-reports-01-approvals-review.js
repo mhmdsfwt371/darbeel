@@ -18,6 +18,7 @@ function svFacts(r){
     var m = Math.round(distKm(mv.from, { lat:mv.lat, lng:mv.lng }) * 1000);
     out.push(['نُقلت النقطة', nm(m) + ' ' + t('م') + ' \u2014 ' + t('عن موقعها المسجَّل')]);
   }
+  qFacts(r).forEach(function(x){ out.push(x); });
   ['mount','power','height','cable'].concat(SV_EXTRA_KEYS).forEach(function(k){
     var v = r[k];
     if (v === '' || v == null || v === 0 || v === '0') return;

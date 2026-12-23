@@ -8,7 +8,7 @@ PV.NET_ALLOW = [];   /* hosts this copy may talk to; empty = none. Map tiles are
   window.fetch.gated = true;
 })();
 
-PV.IDB_NAME = 'darbeel-v14'; PV.IDB_STORE = 'kv'; var _idb = null, _mem = null;
+PV.IDB_NAME = prjKey('darbeel-v14'); PV.IDB_STORE = 'kv'; var _idb = null, _mem = null;
 
 PV.IDB_LOG_ERR = null; PV.IDB_TIMEOUT = (typeof window === 'object' && +window.DRB_IDB_TIMEOUT) || 4000; PV.IDB_BACKOFF = (typeof window === 'object' && Array.isArray(window.DRB_IDB_BACKOFF)) ? window.DRB_IDB_BACKOFF : [1000, 3000, 10000, 30000, 60000]; PV.IDB_TRY = 0; var IDB_RETRY_T = 0, IDB_BAD = false; PV.IDB_PENDING = null;
 

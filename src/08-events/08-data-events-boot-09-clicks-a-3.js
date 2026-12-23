@@ -328,7 +328,7 @@ function clickAMapViews(e){
 
   var m3u = e.target.closest('[data-m3ui]'); if (m3u){ var a3 = m3u.getAttribute('data-m3ui'); m3uiState().sheet = a3 === 'sheet'; m3uiState().views = a3 === 'views'; if (a3 !== 'close') MAP_FILT_OPEN = false; render(); return true; }
   var m3v = e.target.closest('[data-m3view]'); if (m3v){ m3uiViewGo(m3v.getAttribute('data-m3view')); m3uiState().views = false; render(); return true; }
-  var m3vd = e.target.closest('[data-m3viewdel]'); if (m3vd){ var VL = m3uiViewList(); VL.splice(+m3vd.getAttribute('data-m3viewdel'), 1); try { localStorage.setItem('drb.m3views', JSON.stringify(VL)); } catch (e5){ LS_ERR = e5; } render(); return true; }
+  var m3vd = e.target.closest('[data-m3viewdel]'); if (m3vd){ var VL = m3uiViewList(); VL.splice(+m3vd.getAttribute('data-m3viewdel'), 1); try { LSP.setItem('drb.m3views', JSON.stringify(VL)); } catch (e5){ LS_ERR = e5; } render(); return true; }
   if (e.target.closest('[data-m3viewsave]')){ var nmv = prompt(t('اسم المنظر')); if (nmv && m3uiViewSave(nmv)) toast(t('حُفظ المنظر')); render(); return true; }
   if (e.target.closest('[data-m3agg]') && typeof m3ovState === 'function'){ m3ovState().agg = !m3ovState().agg; m3ovPaint(); render(); return true; }
   if (e.target.closest('[data-m3lab]') && typeof m3ovState === 'function'){ m3ovState().lab = !m3ovState().lab; m3ovPaint(); render(); return true; }

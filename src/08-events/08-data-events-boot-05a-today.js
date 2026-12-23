@@ -180,7 +180,7 @@ function hmProject(){
   Object.keys(STATE.inss || {}).forEach(function(k){ var x = STATE.inss[k]; if (insDone(k)){ ins++; if ((+x.at || 0) > wk) insW++; } if (x && x.hand){ ho++; if ((+x.hand.at || 0) > wk) hoW++; } });
   var M = mileList().filter(function(m){ return mileDone(m) < 1 && mileDateOf(m); }).slice(0, 3), td = dayKey(Date.now()), last = mileList().map(mileDateOf).filter(Boolean), dH = 0;
   mileList().forEach(function(m){ if (/تسليم/.test(m.n) && !dH) dH = Date.parse(mileDateOf(m)) || 0; });
-  return '<section class="hm-proj">' + hmStage('المسح', ap, tot, +cfgGet('dueSurvey') || 0, apW, 'pace') + hmStage('التركيب', ins, tot, +cfgGet('dueInstall') || 0, insW, 'pace') + hmStage('التسليم', ho, tot, dH, hoW, may('approve') ? 'hand' : 'pace') + '</section>'
+  return (typeof prjPath === 'function' ? '<div class="hm-path">' + prjPath(prjStage(prjSum())) + '</div>' : '') + '<section class="hm-proj">' + hmStage('المسح', ap, tot, +cfgGet('dueSurvey') || 0, apW, 'pace') + hmStage('التركيب', ins, tot, +cfgGet('dueInstall') || 0, insW, 'pace') + hmStage('التسليم', ho, tot, dH, hoW, may('approve') ? 'hand' : 'pace') + '</section>'
     + (M.length ? '<section class="hm-list"><h3><span>' + esc(t('المواعيد القادمة')) + '</span></h3>' + M.map(function(m){ var d = mileDateOf(m), n = Math.ceil((Date.parse(d) - Date.now()) / 864e5), w = typeof wbsRow === 'function' ? wbsRow(m.id) : null, dep = m.dep ? (mileList().filter(function(x){ return x.id === m.dep; })[0] || {}).n : '';
         return '<button type="button" class="hm-row" data-p="' + (seesPage('wbs') ? 'wbs' : 'miles') + '"><span class="hm-m"><b>' + esc(m.n) + '</b><small>' + [w && w.resp ? esc(w.resp) : '', dep ? esc(t('بعد')) + ' ' + esc(dep) : ''].filter(Boolean).join(' \u00b7 ') + '</small></span><span class="hm-e"><b class="num' + (d < td ? ' bad' : '') + '">' + esc(d) + '</b><small>' + (d < td ? esc(t('متأخر')) + ' ' : esc(t('بعد')) + ' ') + esc(hmDn(n)) + '</small></span></button>'; }).join('') + '</section>' : '');
 }
@@ -224,7 +224,7 @@ function hmPull(){
     .then(function(){ if (got){ statBump(); if (CUR === 'home' || CUR === 'mywork') render(1); } });
 }
 /* Cameras, routers and readers carry a serial; boxes, antennas and breakers do not. */
-function hasSerial(c){ return /^(cam|rtr|rdr)/.test(c) || /كاميرا|راوتر|قارئ/.test(itemName(c)) && !/هوائي|بوكس|صندوق/.test(itemName(c)); }
+function hasSerial(c){ if (prjGen()) return !!(prjItem(c) || {}).sr; return /^(cam|rtr|rdr)/.test(c) || /كاميرا|راوتر|قارئ/.test(itemName(c)) && !/هوائي|بوكس|صندوق/.test(itemName(c)); }
 function homeClick(e){
   var c = function(a){ return e.target.closest ? e.target.closest('[' + a + ']') : null; }, x, v;
   if ((x = c('data-hmgo'))){ v = x.getAttribute('data-hmgo').split('|'); hmOpen(v[0], v[1]); return true; }

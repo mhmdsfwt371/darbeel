@@ -20,7 +20,7 @@ function basemapRemove(){
 }
 
 function kmzExport(kind){
-  if (kind === 'full') return kmzFull();
+  if (kind === 'full') return kmzFull(); var gen = prjGen() ? t(PV.PRJ.name) : '';
   var f = null, title = 'المقاول — قارئات بطاقة الزائر ٢٠٢٧', name = 'darbeel.kmz';
   if (kind === 'main'){
     f = function(x){ return x.zone === 'البساتين' || x.zone === 'التلال'; };
@@ -35,9 +35,10 @@ function kmzExport(kind){
     f = function(x){ return PV.SEL_IDS.indexOf(x.id) > -1; };
     title = 'المقاول — المحدَّد'; name = 'darbeel-selected.kmz';
   }
+  if (gen){ if (kind === 'main') f = null; title = gen; name = kind === 'sel' ? 'points-selected.kmz' : 'points.kmz'; }
   var b = kmzBuild(f, title);
   if (!b.count){ toast('لا نقاط في هذا التحديد'); return false; }
-  var zip = zipStore('doc.kml', new TextEncoder().encode(b.xml));
+  var zip = zipStore('doc.kml', new TextEncoder().encode(gen || LANG !== 'ar' ? xKml(b.xml) : b.xml));
   var ok = dl(new Blob([zip], { type:'application/vnd.google-earth.kmz' }), name);
   toast(ok ? (nm(b.count) + ' ' + t('نقطةً في الملف')) : 'تعذّر التنزيل');
   return ok;

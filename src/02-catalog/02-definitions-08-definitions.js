@@ -103,6 +103,7 @@ var CHAL_CATS = [
   { k:'height', n:'ارتفاع صعب أو مبنى متعدد الأدوار',             who:'المقاول — معدات' },
   { k:'legacy', n:'منظومة قائمة لجهة أخرى',                       who:'الجهة المالكة', sup:[{ p:'الجهة المالكة', s:'التنسيق مع منظومتها القائمة' }] }
 ];
+if (prjGen()){ VISIT_WHY = PV.PRJ.why || PV.TPL_WHY; CHAL_CATS = PV.PRJ.cc || PV.TPL_CC; }
 function arKey(s){ return String(s || '').replace(/[\u064B-\u0652\u0640\u200f\u200e]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة(?=\s|$)/g, 'ه').replace(/ى(?=\s|$)/g, 'ي').replace(/\s+/g, ' ').trim(); }
 
 PV.WHY_RULES = [
@@ -148,7 +149,7 @@ function locChalKeys(r){
   return out;
 }
 
-function locOnly(x){ return !!x && (x.type === 'ممر' || x.type === 'جسر'); }
+function locOnly(x){ if (prjGen()) return false; return !!x && (x.type === 'ممر' || x.type === 'جسر'); }
 
 function recMove(r){
   if (!r) return null; if (r.moved && +r.moved.lat && +r.moved.lng) return r.moved;
@@ -209,7 +210,7 @@ PV.WHY_ACCESS = { closed:'منع دخول', denied:'منع دخول', permit:'ي
 function chalOther(){ return 'أخرى — اذكرها في وصف التحدي'; }
 
 function appUrl(){ try { return location.origin + location.pathname.replace(/[^\/]*$/, ''); } catch (e){ return './'; } }
-function locApplies(x){ return !!x && x.type !== 'مجمع' && x.type !== 'LPR'; }
+function locApplies(x){ if (prjGen()) return false; return !!x && x.type !== 'مجمع' && x.type !== 'LPR'; }
 
 function locOpts(){ return ['لا شيء مما سبق', 'تحت كوبري', 'مدخل نفق', 'مخرج نفق', 'لوحة استرشادية', 'بدون إطار معدني للتثبيت', 'على مظلة']; }
 

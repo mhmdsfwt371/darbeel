@@ -104,7 +104,7 @@ function coName(c){
 
 function dispName(s){
   if (!s || typeof s !== 'string') return s;
-  if (LANG === 'ar' || LANG === 'ur') return s;
+  if (LANG === 'ar') return s; if (((D[LANG] || {})[s]) != null) return D[LANG][s]; if (LANG === 'ur') return s;
   if (!/[\u0600-\u06FF]/.test(s)) return s;
   var fix = (CFG.nameEn || {})[s];
   if (fix) return fix;

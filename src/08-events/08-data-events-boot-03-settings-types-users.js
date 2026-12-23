@@ -73,7 +73,7 @@ function typeDel(k){
   render(1);
 }
 
-function typesCard(){
+function typesCard(){ if (prjGen()) return '';
 
   var T = typesList(), keys = Object.keys(T);
   return cardFlush(t('أنواع النقاط') + ' — ' + nm(keys.length),
@@ -122,7 +122,7 @@ function typesCard(){
     + '<p class="hint">' + esc(t('إضافة نوعٍ تُنشئ صفوفَه في القطاعات الثلاثة، فيُضبَط وزنُه قبل أن تأتي أول نقطةٍ منه. والنوع الذي عليه مواقع لا يُحذَف — مواقعُه تحمل اسمَه.')) + '</p>';
 }
 
-PV.MX_ZONES = ['البساتين','التلال','المروج'];
+PV.MX_ZONES = prjGen() ? prjZones() : ['البساتين','التلال','المروج'];
 
 function mxExtra(){
   if (!Array.isArray(CFG.mxExtra)) CFG.mxExtra = [];

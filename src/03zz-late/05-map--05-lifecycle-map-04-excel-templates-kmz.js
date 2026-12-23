@@ -51,7 +51,7 @@ function xlsPage(){
     });
     if (!n){ toast(t('لا جداول في هذه الصفحة')); return false; }
     var tabT = TABS[CUR] ? (tabsOf(CUR).filter(function(x){ return x[0] === tabCur(CUR); })[0] || [])[1] : '';
-    XLSX.writeFile(wb, 'البطاقات-' + t(p.t) + (tabT ? '-' + t(tabT) : '') + '-' + dayKey() + '.xlsx');
+    XLSX.writeFile(xBook(wb), xName('البطاقات-' + t(p.t) + (tabT ? '-' + t(tabT) : '') + '-' + dayKey() + '.xlsx'));
     logEvent('إكسل الصفحة — ' + p.t + (tabT ? ' · ' + tabT : '') + ' · ' + nm(n) + ' جدول');
     toast(n === 1 ? t('صُدِّر جدول واحد بكل صفوفه') : n === 2 ? t('صُدِّر جدولان بكل صفوفهما') : nm(n) + ' ' + t(n <= 10 ? 'جداول صُدِّرت بكل صفوفها' : 'جدولًا صُدِّر بكل صفوفه'));
     return true;
@@ -72,7 +72,7 @@ function xlsSheets(pairs, fname){
       XLSX.utils.book_append_sheet(wb, ws, String(p[0] || 'ورقة').slice(0, 30)); n++;
     });
     if (!n){ toast(t('لا بيانات للتصدير')); return false; }
-    XLSX.writeFile(wb, (fname || 'البطاقات') + '-' + dayKey() + '.xlsx');
+    XLSX.writeFile(xBook(wb), xName((fname || 'البطاقات') + '-' + dayKey() + '.xlsx'));
     toast(nm(n) + ' ' + t('ورقةً صُدّرت'));
     return true;
   });
@@ -182,7 +182,7 @@ function xlsExport(keys, fname){
       n++;
     });
     if (!n){ toast('لا بيانات للتصدير'); return false; }
-    XLSX.writeFile(wb, fname || ('البطاقات-' + dayKey() + '.xlsx'));
+    XLSX.writeFile(xBook(wb), xName(fname || ('البطاقات-' + dayKey() + '.xlsx')));
     toast(nm(n) + ' ' + t('ورقةً صُدّرت'));
     return true;
   });

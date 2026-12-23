@@ -66,7 +66,7 @@ function svReview(r){
 PV.TAF_SCOPE = { zones:{ 'البساتين':1, 'التلال':1 }, types:{ 'ممر':1, 'جسر':1 } };
 PV.TAF_WHY = ['لا حاجة إليها', 'مكانها غير صحيح', 'مكرَّرة', 'سبب آخر'];
 
-function tafScopeOk(x){
+function tafScopeOk(x){ if (prjGen()) return false;
   if (!x || !PV.TAF_SCOPE.zones[x.zone] || !PV.TAF_SCOPE.types[x.type]) return false;
   if (/^DRB-STD-/.test(String(x.id || ''))) return false;
   var g = typeof taxOf === 'function' ? (taxOf(x) || {}).g : '';

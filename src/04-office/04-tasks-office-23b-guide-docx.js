@@ -10,6 +10,7 @@ function docxText(blocks){
       + '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + head.map(function(h){ return cell(h, 1); }).join('') + '</w:tr>'
       + rows.map(function(r){ return '<w:tr>' + r.map(function(c){ return cell(c, 0); }).join('') + '</w:tr>'; }).join('') + '</w:tbl>' + para('', { after:120 });
   };
+  if (prjGen()) blocks = blocks.map(function(b){ var ok = function(s){ return !PV.CUE.test(String(s || '')); }; return b.li ? Object.assign({}, b, { li:b.li.filter(ok) }) : b.rows ? Object.assign({}, b, { rows:b.rows.filter(function(r){ return r.every(ok); }) }) : ok(b.h1 || b.h2 || b.h3 || b.p) ? b : null; }).filter(Boolean);
   return blocks.map(function(b){
     if (b.h1) return para(b.h1, { b:1, sz:40, c:'4A1D4F', after:60 });
     if (b.h2) return para(b.h2, { b:1, sz:28, c:'8A6414', before:240, after:80 });
@@ -38,7 +39,7 @@ function guideSop(sp){
 }
 function guideBlocks(k){
   var x = ROLES[k]; if (!x) return [];
-  var ids = (x.nav === '*') ? pageIds() : x.nav.filter(pageMeta), by = {};
+  var ids = ((x.nav === '*') ? pageIds() : x.nav.filter(pageMeta)).filter(function(id){ return !prjGen() || !PV.GEN_OFF[id]; }), by = {};
   ids.forEach(function(id){ var p = pageMeta(id); if (!p || (PAGE_CAP[id] && !x.can[PAGE_CAP[id]])) return; (by[p.m] = by[p.m] || []).push([id, p]); });
   var out = [{ h1:t('دليل') + ' ' + t(x.n) }, { p:t(x.d || '') }, { p:t('نسخة') + ' ' + appVer() + ' \u00b7 ' + dayKey(Date.now()) }];
   var caps = Object.keys(x.can || {}).filter(function(c){ return x.can[c]; });

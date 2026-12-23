@@ -9,7 +9,7 @@ var REV_KIND = {
   cam:{ t:'اعتماد الكاميرات', ids:function(){ return hmCam(); }, ok:'الثلاثة سليمة، اعتمد', no:'فيها ملاحظة' }
 };
 /* The kit most often approved for points of the same kind. */
-function kitUsual(s){
+function kitUsual(s){ if (prjGen()) return prjKit(s, (STATE.recs || {})[s.id]);
   var C = PV.KIT_MEMO && Date.now() - PV.KIT_MEMO.at < 2e4 ? PV.KIT_MEMO : (PV.KIT_MEMO = { at:Date.now(), m:{} }); if (C.m[s.type]) return Object.assign({}, C.m[s.type]);
   var M = {}, best = null, key = s.type === 'مجمع' ? 'مجمع' : s.type;
   Object.keys(STATE.inss || {}).forEach(function(k){ var r = STATE.inss[k], x = siteFind(k), it; if (!x || !r) return; it = r.solution && r.solution.status === 'معتمد' ? r.solution.items : r.approved ? r.parts : null; if (!it || (x.type === 'مجمع') !== (s.type === 'مجمع')) return;
@@ -61,9 +61,9 @@ function revBody(k, id){
   if (k === 'visit'){ r = STATE.recs[id] || {}; var F = svFacts(r).filter(function(f){ return f[0] !== 'الصور'; }), ch = (r.chals || []).filter(function(c){ return c !== 'لا توجد تحديات'; });
     return (r.prevNote ? '<p class="hm-why">' + esc(t('أُعيدت سابقًا')) + ': ' + esc(r.prevNote) + '</p>' : '') + revPhotos(id) + rvRows([['زارها', dispName(r.by) + ' \u00b7 ' + hmAgo(hmDays(r.at))]].concat(F.map(function(f){ return [f[0], f[1], f[0] === 'التحديات' && ch.length || /غير مناسب/.test(f[1]) ? 'wrn' : '']; })))
       + (may('edit') && !insDone(id) && (solutionOf(id) || {}).status !== 'معتمد' ? '<h3>' + esc(t('الأجهزة')) + '</h3>' + revKitHtml(id) : ''); }
-  if (k === 'kit') return revPhotos(id) + rvRows([['القطاع', t(s.zone || '')], ['العرض المتاح', (STATE.recs[id] || {}).wid_m], ['الارتفاع المتاح', (STATE.recs[id] || {}).hgt_m]]) + revKitHtml(id);
+  if (k === 'kit') return revPhotos(id) + rvRows(qFacts(STATE.recs[id]).concat([['القطاع', t(s.zone || '')]])) + (prjGen() ? revKitHtml(id) : '') + (prjGen() ? '' : rvRows([ ['العرض المتاح', (STATE.recs[id] || {}).wid_m], ['الارتفاع المتاح', (STATE.recs[id] || {}).hgt_m]]) + revKitHtml(id));
   if (k === 'qa'){ r = STATE.inss[id] || {}; var d = qaDiff(id), ns = qaNoSerial(id);
-    return revPhotos(id, 1) + rvRows([['ركّبها', dispName(r.by) + ' \u00b7 ' + hmAgo(hmDays(r.at))], d ? ['مقارنة بالمعتمد', d.length ? d.join('، ') : t('مطابقة'), d.length ? 'wrn' : 'ok'] : ['', ''], ns.length ? ['بلا سيريال', ns.map(itemName).join('، '), 'bad'] : ['', '']].concat(Object.keys(r.parts || {}).map(function(c){ return [itemName(c), '\u00d7' + nm(r.parts[c]) + ((r.serials || {})[c] ? ' \u00b7 ' + r.serials[c] : '')]; }))); }
+    return revPhotos(id, 1) + (r.q ? rvRows(qFacts(r)) : '') + rvRows([['ركّبها', dispName(r.by) + ' \u00b7 ' + hmAgo(hmDays(r.at))], d ? ['مقارنة بالمعتمد', d.length ? d.join('، ') : t('مطابقة'), d.length ? 'wrn' : 'ok'] : ['', ''], ns.length ? ['بلا سيريال', ns.map(itemName).join('، '), 'bad'] : ['', '']].concat(Object.keys(r.parts || {}).map(function(c){ return [itemName(c), '\u00d7' + nm(r.parts[c]) + ((r.serials || {})[c] ? ' \u00b7 ' + r.serials[c] : '')]; }))); }
   if (k === 'taf'){ r = STATE.recs[id]; var C = (tafCrit(s) || {}).lines || [];
     return revMap(s) + rvRows([['القطاع', t(s.zone || '')], ['النوع', t(s.type || '')], ['زيارة الموقع', r ? dispName(r.by) + ' \u00b7 ' + hmAgo(hmDays(r.at)) : t('لم تُزر بعد'), r ? '' : 'wrn']].concat(C.filter(function(x){ return Array.isArray(x); }).slice(0, 5))) + (r ? revPhotos(id) : ''); }
   if (k === 'cam'){ r = STATE.recs[id]; return revMap(s) + rvRows([[PV.CAP_KEYS[0][1], t(s.zone || '')], [PV.CAP_KEYS[1][1], capRecTxt(s) || '\u2014'], [PV.CAP_KEYS[2][1], r && r.cam_ok ? t(r.cam_ok) : t('لم تُسجَّل')], ['زيارة الموقع', r ? dispName(r.by) + ' \u00b7 ' + hmAgo(hmDays(r.at)) : t('لم تُزر بعد')]]) + (r ? revPhotos(id) : ''); }
@@ -138,7 +138,7 @@ function hmSnack(tx, undo){ var o = document.getElementById('hmSnack'); if (o) o
   var tm = setTimeout(function(){ b.remove(); }, 8000); b.querySelector('button').onclick = function(e){ e.stopPropagation(); clearTimeout(tm); b.remove(); undo(); statBump(); render(1); toast(t('تم التراجع')); }; }
 function shClose(){ var b = document.getElementById('revBox'); if (b) b.remove(); document.documentElement.classList.remove('rev-on'); PV.ASN2 = PV.HAND2 = null; render(1); }
 /* Handover: every ready point of one receiver in one minute. */
-function handOpen(){ var G = {}; hmHand().forEach(function(x){ var k = x.type === 'مجمع' && x.co ? x.co : t(PV.HO_PARTIES.owner); (G[k] = G[k] || []).push(x.id); }); var L = Object.keys(G).sort(function(a, b){ return G[b].length - G[a].length; }); if (!L.length){ toast(t('لا نقاط جاهزة للتسليم')); return; } PV.HAND2 = { G:G, L:L, co:L[0], off:{}, to:null }; handDraw(); }
+function handOpen(){ var G = {}; hmHand().forEach(function(x){ var k = x.type === 'مجمع' && x.co ? x.co : t(hoParty('owner')); (G[k] = G[k] || []).push(x.id); }); var L = Object.keys(G).sort(function(a, b){ return G[b].length - G[a].length; }); if (!L.length){ toast(t('لا نقاط جاهزة للتسليم')); return; } PV.HAND2 = { G:G, L:L, co:L[0], off:{}, to:null }; handDraw(); }
 function handTo(co){ var m = PV.HM.handTo || (PV.HM.handTo = {}); return m[co] || coLiaison()[co] || ''; }
 function handDraw(){ var H = PV.HAND2, ids = H.G[H.co], on = ids.filter(function(id){ return !H.off[id]; }), v = H.to == null ? handTo(H.co) : H.to;
   shBox('تسليم النقاط', '<div class="field"><label>' + esc(t('الجهة المستلمة')) + '</label><select id="ho2Co">' + H.L.map(function(c){ return '<option value="' + esc(c) + '"' + (c === H.co ? ' selected' : '') + '>' + esc(c) + ' (' + nm(H.G[c].length) + ')</option>'; }).join('') + '</select></div><div class="field"><label>' + esc(t('اسم المستلم')) + '</label><input id="ho2To" dir="auto" autocomplete="name" value="' + esc(v) + '"></div>'

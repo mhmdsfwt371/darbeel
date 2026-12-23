@@ -1,6 +1,17 @@
 /* Boot guard (crash-loop breaker), language engine (Arabic/English/Urdu), number and date formatting per language, barcode scan of serials, screen wake-lock during forms, and the shared dictionary tail. */
 var PV = {};
 
+/* Where a host page blocks storage, the window itself carries what was typed across a reload, so opening another project keeps the session and its records. */
+PV.TABX = null;
+(function(){
+  var mem = true; if (typeof window === 'undefined') return; try { window.localStorage.getItem('drb.t'); if (!window.drbMem) mem = false; } catch (e){ PV.TABX_ERR = e; }
+  var m = {}, db = null; try { if (String(window.name).indexOf('drb1:') === 0){ var p = JSON.parse(window.name.slice(5)); m = p.ls || {}; db = p.db || null; } } catch (e2){ PV.TABX_ERR = e2; }
+  if (mem){ var S = { getItem:function(k){ return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; }, setItem:function(k, v){ m[k] = String(v); }, removeItem:function(k){ delete m[k]; }, clear:function(){ m = {}; }, key:function(i){ return Object.keys(m)[i] || null; }, get length(){ return Object.keys(m).length; } };
+  try { Object.defineProperty(window, 'localStorage', { configurable:true, get:function(){ return S; } }); } catch (e3){ PV.TABX_ERR = e3; return; } }
+  PV.TABX = { db:db, save:function(){ if (!mem && !LDB.noIdb) return; try { window.name = 'drb1:' + JSON.stringify({ ls:mem ? m : null, db:{ cols:LDB.cols, users:LDB.users } }); } catch (e4){ PV.TABX_ERR = e4; } } };
+  window.addEventListener('pagehide', function(){ PV.TABX.save(); });
+})();
+
 (function(){
   var G = (typeof globalThis !== 'undefined') ? globalThis : this;
   try { Object.defineProperty(G, 'LS_ERR', { configurable:true, get:function(){ return lsErrNote.last || null; }, set:function(v){ lsErrNote.last = v; if (v) lsErrNote(v); } }); }
@@ -56,7 +67,7 @@ function drbChunkReady(){
 
   try { if (typeof whatsNewMaybe === 'function' && whatsNewMaybe.pending){ whatsNewMaybe.pending = false; if (whatsNewMaybe() && typeof render === 'function') render(1); } } catch (e3){ LS_ERR = e3; }
 }
-var I18N_FILE = 'i18n/dict-9bcd798320.js', I18N_STATE = 0, I18N_WAIT = [];
+var I18N_FILE = 'i18n/dict-5f94713e08.js', I18N_STATE = 0, I18N_WAIT = [];
 function i18nLoad(){
   if (I18N_STATE || typeof document === 'undefined') return;
   if (typeof window !== 'undefined' && window.__DRB_DICT_SRC){ try { I18N_STATE = 1; (0, eval)(window.__DRB_DICT_SRC); if (I18N_STATE !== 2) i18nReady(); return; } catch (e){ LS_ERR = e; } }
@@ -86,24 +97,27 @@ var LANG = 'ar';
 PV.TASHKEEL_RE = /[\u064B-\u0652\u0670]/g;
 function noTashkeel(){ if (noTashkeel.force != null) return noTashkeel.force; var c = noTashkeel.c; if (c == null){ var ua = (typeof navigator === 'object' && navigator.userAgent) || ''; c = noTashkeel.c = !/jsdom/i.test(ua) && !(typeof navigator === 'object' && navigator.webdriver); } return c; }
 function t(s){
-  if (LANG === 'ar') return (typeof s === 'string' && noTashkeel()) ? s.replace(PV.TASHKEEL_RE, '') : s;
+  if (PV.GSAY && PV.GSAY[s] !== undefined) s = PV.GSAY[s];
+  if (LANG === 'ar'){ s = (typeof s === 'string' && noTashkeel()) ? s.replace(PV.TASHKEEL_RE, '') : s; return PV.SAY ? prjSay(s) : s; }
   if (I18N_STATE !== 2) i18nLoad();
-  var d = D[LANG] || {};
-  return (d[s] != null) ? d[s] : s;
+  var d = D[LANG] || {}, v = (d[s] != null) ? d[s] : s;
+  return PV.SAY ? prjSay(v) : v;
 }
 
 function i18nDomPass(root){
+  if (PV.CHIP_L !== LANG && typeof prjChip === 'function'){ PV.CHIP_L = LANG; prjChip(); }
   if (LANG === 'ar' || typeof document !== 'object') return 0;
   var d = D[LANG] || {}, n = 0, seen = 0;
   if (!Object.keys(d).length) return 0;
   root = root || document.body; if (!root) return 0;
   var tr = function(s){
-    var k = String(s).trim(); if (!k || k.length > 400 || !/[\u0600-\u06FF]/.test(k)) return null;
-    if (d[k] != null) return s.replace(k, d[k]);
+    var k = String(s).trim(); if (!k || !/[\u0600-\u06FF]/.test(k)) return null; if (k.length > 400){ var q0 = k.length < 4000 ? termSay(s) : s; return q0 !== s ? q0 : null; }
+    if (PV.GSAY && PV.GSAY[k] !== undefined) return s.replace(k, t(k)); if (d[k] != null) return s.replace(k, PV.SAY ? prjSay(d[k]) : d[k]);
     var m = /^(.+?)(\s*[\u2014:]\s*)([\d\u0660-\u0669\u06F0-\u06F9,\u066C.\/\u066A%\s]+)$/.exec(k);
-    if (m && d[m[1]] != null) return s.replace(k, d[m[1]] + m[2] + m[3]);
-    return null;
+    if (m && d[m[1]] != null) return s.replace(k, (PV.SAY ? prjSay(d[m[1]]) : d[m[1]]) + m[2] + m[3]);
+    var k2 = k.replace(PV.TASHKEEL_RE, ''); if (k2 !== k && d[k2] != null) return s.replace(k, PV.SAY ? prjSay(d[k2]) : d[k2]); var q = termSay(s); return q !== s ? q : null;
   };
+  PV.I18N_TR = tr; if (root === 1) return 0;
   try {
     var tw = document.createTreeWalker(root, 4), nd;
     while ((nd = tw.nextNode()) && seen < 40000){
@@ -128,10 +142,12 @@ function i18nDomPass(root){
 }
 
 function locOf(){ return LANG === 'ar' ? 'ar-EG' : (LANG === 'ur' ? 'ur-PK' : 'en-GB'); }
-function fmtDate(v, o){ try { return new Date(v).toLocaleDateString(locOf(), o || undefined); } catch (e){ return String(v); } }
-function fmtTime(v, o){ try { return new Date(v).toLocaleTimeString(locOf(), o || { hour:'2-digit', minute:'2-digit' }); } catch (e){ return String(v); } }
-function fmtDT(v){ try { return new Date(v).toLocaleString(locOf()); } catch (e){ return String(v); } }
-function fmtDT2(v, o){ try { return new Date(v).toLocaleString(locOf(), o || undefined); } catch (e){ return String(v); } }
+/* A bare day (2027-03-01, or a whole day in milliseconds) is that day everywhere; a moment is shown on the project's clock. */
+function fmtIn(v, o, m){ try { var day = (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) || (typeof v === 'number' && v % 864e5 === 0), d = new Date(v); return d[m](locOf(), day && m === 'toLocaleDateString' ? Object.assign({}, o || {}, { timeZone:'UTC' }) : tzOpt(o)); } catch (e){ return String(v); } }
+function fmtDate(v, o){ return fmtIn(v, o, 'toLocaleDateString'); }
+function fmtTime(v, o){ return fmtIn(v, o || { hour:'2-digit', minute:'2-digit' }, 'toLocaleTimeString'); }
+function fmtDT(v){ return fmtIn(v, null, 'toLocaleString'); }
+function fmtDT2(v, o){ return fmtIn(v, o, 'toLocaleString'); }
 PV.NM_CACHE = {}; PV.NM_N = 0;
 function nm(v){
   var cacheable = (typeof v === 'number') && isFinite(v) && Math.floor(v) === v && Math.abs(v) < 1e7, ck = cacheable ? (LANG + ':' + v) : '';

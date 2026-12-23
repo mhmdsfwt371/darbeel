@@ -1,5 +1,5 @@
 /* Local backend: the same auth and document-store calls the app makes, served from this browser (IndexedDB) instead of a cloud project. Swap it for a real project by filling PV.FB_CFG. */
-PV.LOCAL_DB = { name:'darbeel-db', store:'cols', seedVer:2 };
+PV.LOCAL_DB = { name:'darbeel-db', store:'cols', seedVer:3 };
 var LDB = (function(){
   var cols = {}, users = {}, subs = [], idb = null, dirty = {}, timer = null, opened = null;
   function copy(v){ return v === undefined ? undefined : (v === null || typeof v !== 'object') ? v : JSON.parse(JSON.stringify(v)); }
@@ -24,12 +24,14 @@ var LDB = (function(){
         };
       } catch (e){ fin(false); }
     }).then(function(ok){
+      LDB.noIdb = !ok; if (!ok && PV.TABX && PV.TABX.db){ Object.assign(cols, PV.TABX.db.cols || {}); Object.assign(users, PV.TABX.db.users || {}); PV.TABX.db = null; }
       var m = (cols.settings || {}).demo;
-      if (!m || m.seedVer !== PV.LOCAL_DB.seedVer){ if (typeof demoSeed === 'function') demoSeed({ cols:cols, users:users, hash:hash }); col('settings').demo = { seedVer:PV.LOCAL_DB.seedVer, at:Date.now() }; Object.keys(cols).forEach(touch); touch('@users'); }
+      if (!m || m.seedVer !== PV.LOCAL_DB.seedVer){ if (typeof prjGen === 'function' && prjGen()){ try { localStorage.removeItem('drb.pid'); } catch (e){ LS_ERR = e; } location.reload(); return new Promise(function(){}); } seedAll(); col('settings').demo = { seedVer:PV.LOCAL_DB.seedVer, at:Date.now() }; Object.keys(cols).forEach(touch); touch('@users'); }
       return ok;
     });
     return opened;
   }
+  function seedAll(){ var D = { cols:cols, users:users, hash:hash }; if (typeof demoSeed === 'function') demoSeed(D); if (typeof demoProjects === 'function') demoProjects(D); }
   function touch(n){ dirty[n] = 1; if (!timer) timer = setTimeout(save, 120); }
   function save(){
     timer = null; var ks = Object.keys(dirty); dirty = {}; if (!idb || !ks.length) return;
@@ -150,5 +152,5 @@ var LDB = (function(){
   api.firestore.FieldPath = { documentId:function(){ return '__name__'; } };
   api.firestore.FieldValue = { serverTimestamp:function(){ return Date.now(); }, delete:function(){ return null; } };
   return { api:api, open:open, cols:cols, users:users, hash:hash, flush:save,
-    reset:function(){ Object.keys(cols).forEach(function(k){ delete cols[k]; }); Object.keys(users).forEach(function(k){ delete users[k]; }); if (typeof demoSeed === 'function') demoSeed({ cols:cols, users:users, hash:hash }); col('settings').demo = { seedVer:PV.LOCAL_DB.seedVer, at:Date.now() }; Object.keys(cols).forEach(function(k){ touch(k); notify(k); }); touch('@users'); save(); } };
+    reset:function(){ Object.keys(cols).forEach(function(k){ delete cols[k]; }); Object.keys(users).forEach(function(k){ delete users[k]; }); seedAll(); col('settings').demo = { seedVer:PV.LOCAL_DB.seedVer, at:Date.now() }; Object.keys(cols).forEach(function(k){ touch(k); notify(k); }); touch('@users'); save(); } };
 })();

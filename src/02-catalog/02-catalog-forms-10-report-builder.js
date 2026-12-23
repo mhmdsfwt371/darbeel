@@ -98,7 +98,7 @@ function rbHtml(){
     + '</details>';
 }
 
-function rbFavLocal(){ try { return JSON.parse(localStorage.getItem('drb14.rbFav') || '[]'); } catch (e){ return []; } }
+function rbFavLocal(){ try { return JSON.parse(LSP.getItem('drb14.rbFav') || '[]'); } catch (e){ return []; } }
 function rbFavShared(){ var L = (CFG.lists && Array.isArray(CFG.lists.rbFav)) ? CFG.lists.rbFav : []; return L.map(function(s){ try { var f = JSON.parse(s); return f && f.name ? Object.assign({ shared:true }, f) : null; } catch (e){ return null; } }).filter(Boolean); }
 function rbFavs(){ return rbFavShared().concat(rbFavLocal()); }
 function rbFavMayShare(){ return typeof may === 'function' && may('settings'); }
@@ -108,7 +108,7 @@ function rbCountOf(f){
   var n; try { n = (f.sel && f.sel.pop) ? rbPopRows(f.sel.pop).length : aqRepData(f.q || rbSentence()).rows.length; } catch (e){ n = -1; LS_ERR = e; }
   rbState().sel = keep; return n;
 }
-function rbSnap(){ try { return JSON.parse(localStorage.getItem('drb14.rbSnap') || '{}'); } catch (e){ return {}; } }
+function rbSnap(){ try { return JSON.parse(LSP.getItem('drb14.rbSnap') || '{}'); } catch (e){ return {}; } }
 function rbPinnedHtml(){
   var P = rbFavs().filter(function(f){ return f.pin; }); if (!P.length) return '';
   var S = rbSnap(), today = dayKey(Date.now()), changed = false;
@@ -120,7 +120,7 @@ function rbPinnedHtml(){
     return '<button type="button" class="kk-zl" style="width:100%;text-align:start;margin:3px 0"' + open + '><span>' + (f.shared ? '\u{1F465} ' : '\u{1F4CC} ') + esc(f.name) + '<br><span class="hint" style="margin:0">' + esc(t(unit)) + '</span></span>'
       + '<span><b class="num" style="font-size:1.2em">' + nm(n < 0 ? 0 : n) + '</b>' + (d == null ? '' : ' ' + pill((d > 0 ? '+' : '') + nm(d), d > 0 ? 'warn' : d < 0 ? 'ok' : '') + '<span class="hint" style="margin:0 4px">' + esc(t('منذ')) + ' ' + esc(s.prevDay) + '</span>') + '</span></button>';
   }).join('');
-  if (changed){ try { localStorage.setItem('drb14.rbSnap', JSON.stringify(S)); } catch (e){ LS_ERR = e; } }
+  if (changed){ try { LSP.setItem('drb14.rbSnap', JSON.stringify(S)); } catch (e){ LS_ERR = e; } }
   return card('' + t('تقاريري المثبّتة') + ' \u00b7 ' + nm(P.length), cards + '<p class="hint" style="margin:6px 0 0">' + esc(t('الرقم يُحسَب الآن من البيانات، والتغيُّر مقارنةً بآخر يومٍ فُتح فيه المساعد على هذا الجهاز')) + '</p>');
 }
 

@@ -54,7 +54,7 @@ function maintSave(){
     var q = cfgN(MNTF.parts[k]); if (q > 0){ used[k] = q; n += q; }
   });
   var rec = { at:Date.now(), by:STATE.meta.name || '', fault:MNTF.fault,
-              act:MNTF.act, parts:used, note:MNTF.note, photos:Object.keys(MNTF.photos) };
+              act:MNTF.act, open:MNTF.open ? Date.parse(MNTF.open + 'T09:00:00Z') : (taskKindOf(id, 'maint') || {}).at || 0, parts:used, note:MNTF.note, photos:Object.keys(MNTF.photos) };
   STATE.maints = STATE.maints || {};
   var L2 = maintList(id).concat([rec]);
   STATE.maints[id] = { id:id, list:L2 };
