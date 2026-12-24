@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0",
+  "source_commit": "08cf780084d28a68d32df55c4e2d9ce0cf57e14b",
+  "source_scope": "pinned_connector_snapshot",
+  "ready": false,
+  "counts": {
+    "PASS": 0,
+    "FAIL": 6,
+    "BLOCKED": 13
+  },
+  "checks": [
+    {
+      "id": "PROJECT_METADATA_OPEN",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "EMPTY_TEAM_BYPASS",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "RANK_BYPASS",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "UNFILTERED_PROJECT_QUERY",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "LOCAL_EMPTY_TEAM_BYPASS",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "LEGACY_MAIN_GLOBAL_PATH",
+      "status": "FAIL",
+      "category": "static",
+      "reason": "Known legacy pattern present"
+    },
+    {
+      "id": "TENANT_MODEL_AND_RIGHTS",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Owner-approved dedicated/shared tenant boundaries, rights, migration/rollback; no client data",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "EMULATOR_AUTH_AND_MEMBERSHIP",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Unauthenticated/inactive deny; member A allowed A; member B denied A and vice versa",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "EMULATOR_EMPTY_TEAM_AND_LIST",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Empty team and unfiltered list denied; constrained membership query succeeds",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "EMULATOR_ROLE_AND_MEMBERSHIP_WRITE",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "No self-role escalation, cross-tenant membership write or broad rank bypass; trusted admin provisioning independently verified",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "EMULATOR_LEGACY_GLOBAL_DENY",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Legacy global path not readable/writable by other customers",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "EMULATOR_FINANCE_LOG_CLOSED",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Finance scope, append-only logs and closed-project protections verified by positive and negative tests",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "ATOMIC_PROJECT_CREATION",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Explicit creator membership and valid same-batch child creation pass; empty/spoofed membership fails atomically",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "CACHE_REVOCATION_AND_RECONNECT",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Offline/reconnect, sign-out/account switch/revocation isolate or clear prior-user cached data; no stale display",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "CANONICAL_BUILD_CHECK",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Canonical build/check pass from approved dependency environment; no live deploy",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "ARTIFACT_PARITY",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Canonical release matches generated mirror by hash and manifest; exact tested source commit",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "PWA_E2E_AND_ACCEPTANCE",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Plan/survey/install/handover/evaluation, approved export and device/mobile synthetic fixtures",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "SECURITY_PRIVACY_SUPPORT_RELEASE",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "requirement": "Independent privacy/security review, data retention/support/incident plan, deployment boundaries, owner approval before commercial launch",
+      "reason": "No validated evidence receipt; emulator/build/review unavailable in this run"
+    },
+    {
+      "id": "SOURCE_CHECKOUT",
+      "status": "BLOCKED",
+      "category": "mandatory",
+      "reason": "Pinned three exact GitHub blobs only; full clean checkout and dependency/emulator environment not available"
+    }
+  ],
+  "source_blob_sha": {
+    "firestore.rules": "e7506e04451b648e9a60b050041996d5e962bce7",
+    "src/04-office/04-tasks-office-38-projects.js": "68015328e2dc6d0abe37c92d8d62c666e3a6eeba",
+    "src/01-core/01-core-registry-01b-project.js": "9548c0b997dd819cd6fa6baf4f7f0bec2b25db46"
+  },
+  "verification_environment": {
+    "node": "present",
+    "npm": "present",
+    "git": "present",
+    "java": "absent",
+    "firebase_cli": "absent",
+    "rules_unit_testing": "absent",
+    "firestore_emulator_cache": "absent",
+    "full_checkout": "not found",
+    "emulator_suite": "not run",
+    "canonical_build": "not run"
+  },
+  "warning": "Six static known-pattern failures are actual findings from the exact pinned source. Mandatory tests remain BLOCKED, not passed; no launch, security certification, customer readiness or deployment authority.",
+  "utility_validation": {
+    "command": "node --test tests/strict-commercial-readiness.test.cjs",
+    "pass": 12,
+    "fail": 0,
+    "scope": "synthetic utility tests only, not readiness gates"
+  },
+  "emulator_harness_validation": {
+    "syntax": "PASS",
+    "external_host_guard": "PASS",
+    "actual_emulator_execution": "BLOCKED"
+  }
+}
