@@ -89,7 +89,7 @@ function provSync(){
     Object.keys(local).forEach(function(k){ if (!cloud[k]) dropped++; });
     STATE.provision = cloud;
 
-    return DB.col('users').limit(500).get().then(function(us){
+    return prjOrgQ(DB.col('users')).limit(500).get().then(function(us){
       capSeen(us, 500, 'مطابقة الحسابات');
       FB.readCount = (FB.readCount || 0) + us.size;
       var U = STATE.users || {}, keepTemp = {};

@@ -41,6 +41,38 @@ function dayOff(ts){ return prjGeo().off.indexOf(prjDow(ts)) > -1; }
 function curName(c){ c = c || prjGeo().cur; if (c === 'SAR') return LANG === 'ar' ? 'ريال' : LANG === 'ur' ? 'ریال' : 'SAR'; if (LANG === 'en') return c; if (LANG === 'ar' && (c === 'INR' || c === 'PKR')) return c === 'INR' ? 'روبية هندية' : 'روبية باكستانية'; try { return new Intl.DisplayNames([LANG], { type:'currency' }).of(c) || c; } catch (e){ return c; } }
 function geoName(c){ try { return new Intl.DisplayNames([LANG], { type:'region' }).of(c) || c; } catch (e){ return c; } }
 function tzName(z){ var s = String(z).split('/').pop().replace(/_/g, ' '); try { var p = new Intl.DateTimeFormat(LANG === 'ar' ? 'ar-EG' : LANG === 'ur' ? 'ur-PK' : 'en-GB', { timeZone:z, timeZoneName:'longGeneric' }).formatToParts(new Date()).filter(function(x){ return x.type === 'timeZoneName'; })[0]; return p ? p.value : s; } catch (e){ return s; } }
+function prjCloudOn(){ return !!(PV.FB_CFG && PV.FB_CFG.apiKey); }
+/* People are read inside their own organisation only; the access rules refuse a wider list. */
+function prjOrg(){ return String((STATE.meta || {}).org || ''); }
+function prjOrgQ(q){ return prjCloudOn() && !isBossHere() ? q.where('org', '==', prjOrg()) : q; }
+/* The owner is known by a claim the server signs, asked for once at sign-in. */
+function prjClaim(u){
+  PV.BOSS_UID = ''; if (!prjCloudOn() || !u || typeof u.getIdTokenResult !== 'function') return Promise.resolve(false);
+  return Promise.resolve().then(function(){ return u.getIdTokenResult(true); }).then(function(x){ var y = !!(x && x.claims && x.claims.project_admin === true); if (y) PV.BOSS_UID = u.uid; return y; }).catch(function(){ return false; });
+}
+/* What this device keeps belongs to one account. Another account signing in, or signing out, clears it first. */
+function prjWipeLocal(){
+  if (!prjCloudOn()) return Promise.resolve(false);
+  var L = [], base = 'darbeel-v14', dbs = [base], i, k;
+  try { for (i = 0; i < localStorage.length; i++) L.push(localStorage.key(i)); } catch (e){ LS_ERR = e; }
+  L.forEach(function(x){ if (!/^drb(14)?[.]/.test(x)) return; k = /^drb[.]prj[.](.+)$/.exec(x); if (k && k[1] !== 'main') dbs.push(base + '@' + k[1]); if (!/^drb14[.](dev|theme|lang|skin)$/.test(x)) try { localStorage.removeItem(x); } catch (e){ LS_ERR = e; } });
+  if (typeof idbDrop === 'function') try { idbDrop(); } catch (e){ LS_ERR = e; }
+  if (typeof indexedDB === 'undefined') return Promise.resolve(true);
+  return Promise.all(dbs.filter(function(x, n, a){ return a.indexOf(x) === n; }).map(function(n){ return new Promise(function(res){ try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = function(){ res(); }; setTimeout(res, 4000); } catch (e){ LS_ERR = e; res(); } }); })).then(function(){ return true; });
+}
+/* Access was taken away while the app was open: the copy on this device goes, and with a stopped account the session too. */
+function prjRevoked(out){
+  if (!prjCloudOn() || PV.WIPING) return; PV.WIPING = true;
+  if (out) try { FB.auth.signOut(); } catch (e){ LS_ERR = e; }
+  var go = function(){ location.reload(); }; return prjWipeLocal().then(go, go);
+}
+/* true when the device was cleared for a new owner and the page is reloading. */
+function prjOwnDevice(uid){
+  if (!prjCloudOn() || !uid) return Promise.resolve(false); var was = ''; try { was = localStorage.getItem('drb.owner') || ''; } catch (e){ LS_ERR = e; }
+  var mark = function(){ try { localStorage.setItem('drb.owner', uid); } catch (e){ LS_ERR = e; } };
+  if (was === uid) return Promise.resolve(false);
+  PV.WIPING = true; return prjWipeLocal().then(function(){ mark(); location.reload(); return true; });
+}
 /* What a label says follows the project: its currency, its name, and plain words where the first project had words of its own. */
 PV.WORDS = {
   ar:[[/متابعة مشروع دربيل|مشروع دربيل/g, '\u0001'], [/(\s*[—·-]\s*)?(ل|ب)?موسم ٢٠٢[٥-٨](هـ)?/g, ''], [/الشاخص/g, 'الرقم'], [/شاخص/g, 'رقم'], [/المربعات/g, 'المناطق'], [/المربع/g, 'المنطقة'], [/المجمعات/g, 'المواقع'], [/المجمع/g, 'الموقع'], [/مجمعات/g, 'مواقع'], [/مجمع/g, 'موقع'], [/شركات الخدمة/g, 'الجهات'], [/شركة الخدمة/g, 'الجهة'], [/بعد الموسم/g, 'بعد المشروع'], [/الموسم/g, 'المشروع'], [/الممرات/g, 'النقاط'], [/(^|[^ء-ي])ممرات(?![ء-ي])/g, '$1نقاط'], [/بمولّد المجمع/g, 'بالمولّد'], [/الهيئة المنظمة|الهيئة/g, 'العميل']],

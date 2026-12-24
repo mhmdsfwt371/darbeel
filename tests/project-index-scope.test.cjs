@@ -15,7 +15,7 @@ function harness({cloud=true,uid='uid-A',admin=false,role='tech',localSdk=false}
  const calls=[],writes=[],reads=[],errors=[],removed=[],listNode={textContent:'initial stale list'};
  const state={meta:{uid,online:true,name:'same-name'}};
  const FB={ready:true,db:{},auth:{currentUser:uid?currentUser(uid,admin):null,signOut(){this.currentUser=null;return Promise.resolve()}}};
- let queue=[],flushes=0,closed=0;
+ let queue=[],flushes=0,closed=0,revoked=0,wiped=0;
  const makeQuery=filters=>({where(...args){return makeQuery([...filters,args])},get(opts){calls.push({filters,opts});const result=()=>({forEach(fn){rows.forEach(x=>fn({id:x.id,data:()=>({...x})}))}});const next=queue.shift();return next?next():Promise.resolve(result())}});
  const localCached={previous:{id:'previous',name:'previous',team:[]}};
  const ctx={PV:{FB_CFG:{apiKey:cloud?'synthetic-configured':''},PRJ:{id:'previous',name:'previous',team:['uid-B'],_at:99},PID:'previous'},
@@ -25,10 +25,11 @@ function harness({cloud=true,uid='uid-A',admin=false,role='tech',localSdk=false}
    softErr:(...a)=>errors.push(a),prjTouch(){},render(){},prjChip(){},prjSheet(){},prjGen:()=>false,
    prjClose(){closed++},toast(){},t:x=>x,logEvent(){},liveStop(){},setTimeout(){},
    CORE:{pending:()=>0,flush(){flushes++}},LSP:{removeItem(k){removed.push(k)}},LS_ERR:null,
+   prjRevoked(){revoked++},prjWipeLocal(){wiped++;return Promise.resolve(true)},
    PHOTO_Q:[],LDB:{flush(){}},localStorage:{setItem(){}},location:{reload(){}},nm:x=>String(x),confirm:()=>true,
    Promise,Object,Array,Date,JSON,Math,console};
  vm.createContext(ctx);vm.runInContext(core,ctx,{filename:'actual-candidate-project-prefix.js'});vm.runInContext(signOut,ctx,{filename:'actual-candidate-signOut.js'});
- return {ctx,rows,calls,writes,reads,errors,removed,listNode,queue,change(uid,admin=false){state.meta.uid=uid;FB.auth.currentUser=uid?currentUser(uid,admin):null},get flushes(){return flushes},get closed(){return closed}};
+ return {ctx,rows,calls,writes,reads,errors,removed,listNode,queue,change(uid,admin=false){state.meta.uid=uid;FB.auth.currentUser=uid?currentUser(uid,admin):null},get flushes(){return flushes},get closed(){return closed},get revoked(){return revoked},get wiped(){return wiped}};
 }
 const ids=h=>plain(h.ctx.prjAll()).map(x=>x.id).sort();
 test('member listing uses actual UID-constrained server query; wrong tenant/name/empty/main excluded',async()=>{

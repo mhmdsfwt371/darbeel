@@ -2,7 +2,7 @@
 EXP.xlsAll = false;
 
 function lsGet(k){ try { return localStorage.getItem(prjKey(k)); } catch (e){ LS_ERR = e; return null; } }
-function lsSet(k, v){ try { localStorage.setItem(prjKey(k), v); return true; } catch (e){ LS_ERR = e; return false; } }
+function lsSet(k, v){ if (PV.WIPING) return false; try { localStorage.setItem(prjKey(k), v); return true; } catch (e){ LS_ERR = e; return false; } }
 
 PV.JSZIP_LOADING = null;
 function jszipLoad(){

@@ -43,6 +43,7 @@ function presenceBeat(force){
   if (typeof pghLast === 'function' && typeof rdhKey === 'function') doc['pgh_' + rdhKey().slice(4)] = pghLast(7);
   try { if (typeof reqClaimRun === 'function') reqClaimRun(); } catch (eQ){ LS_ERR = eQ; }
   doc.reg = lsGet('drb14.regver') || '';
+  if ((STATE.meta || {}).org) doc.org = STATE.meta.org;
   STATE.presence = STATE.presence || {};
   STATE.presence[u] = doc;
   CORE.dirty('presence', u, doc);
@@ -53,7 +54,7 @@ function presenceFetch(force){
   if (!FB.ready || !FB.db) return Promise.resolve(0);
   if (!force && Date.now() - PV.PRES.fetchAt < 2 * 60000) return Promise.resolve(0);
   PV.PRES.fetchAt = Date.now();
-  return DB.col('presence').limit(500).get().then(function(sn){
+  return prjOrgQ(DB.col('presence')).limit(500).get().then(function(sn){
     capSeen(sn, 500, 'حضور الأجهزة');
     FB.readCount = (FB.readCount || 0) + sn.size;
     STATE.presence = STATE.presence || {};

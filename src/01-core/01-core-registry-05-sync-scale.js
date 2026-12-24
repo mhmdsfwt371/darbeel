@@ -430,7 +430,7 @@ var FB = {
         .then(function(c){
           return DB.col('users').doc(c.user.uid).set({
             name:(meta && meta.name) || user, user:user,
-            role:(meta && meta.role) || 'tech',
+            role:(meta && meta.role) || 'tech', org:(meta && meta.org) || prjOrg() || 'main',
             at:Date.now(), by:STATE.meta.name || '',
             _by:STATE.meta.uid || '', _at:Date.now()
           }).then(function(){ return { ok:true, uid:c.user.uid }; });
@@ -448,12 +448,12 @@ var FB = {
         .then(function(c){
           STATE.meta.uid = c.user.uid;
           STATE.meta.online = true;
-          return DB.col('users').doc(c.user.uid).get();
+          return prjOwnDevice(c.user.uid).then(function(){ return prjClaim(c.user); }).then(function(){ return DB.col('users').doc(c.user.uid).get(); });
         })
         .then(function(doc){
           var u = (doc && doc.exists) ? doc.data() : {};
           STATE.meta.role = isBossHere() ? 'admin' : (u.role || 'tech');
-          STATE.meta.name = u.name || user;
+          STATE.meta.name = u.name || user; STATE.meta.org = u.org || '';
           STATE.meta.kind = u.kind || '';
           if (u.mustChange) setTimeout(function(){ pwOpen(true); }, 900);
           return { ok:true, role:STATE.meta.role, name:STATE.meta.name };
@@ -462,13 +462,20 @@ var FB = {
     });
   },
 
-  clean: function(v){
+  /* pack: lists inside lists become { _a:[...] }, because the cloud store refuses them. Projects are the only records that hold one. */
+  clean: function(v, pack){
     if (v === undefined) return null;
     if (v === null || typeof v !== 'object') return (typeof v === 'number' && !isFinite(v)) ? null : v;
-    if (Array.isArray(v)) return v.map(FB.clean);
+    if (Array.isArray(v)) return v.map(function(x){ var y = FB.clean(x, pack); return pack === true && Array.isArray(y) ? { _a:y } : y; });
     var o = {};
-    Object.keys(v).forEach(function(k){ if (v[k] !== undefined) o[k] = FB.clean(v[k]); });
+    Object.keys(v).forEach(function(k){ if (v[k] !== undefined) o[k] = FB.clean(v[k], pack); });
     return o;
+  },
+  /* The way back of clean(): lists inside lists as the app knows them. */
+  open: function(v){
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(function(x){ return x && typeof x === 'object' && Array.isArray(x._a) && Object.keys(x).length === 1 ? FB.open(x._a) : FB.open(x); });
+    var o = {}; Object.keys(v).forEach(function(k){ o[k] = FB.open(v[k]); }); return o;
   },
   colOf: function(kind){
     return { recs:'recs', inss:'inss', tasks:'tasks', moves:'inventory',
@@ -493,7 +500,7 @@ var FB = {
   putOne: function(it){
     var ref = DB.col(FB.colOf(it.kind)).doc(String(it.id));
     if (it.v === null) return ref.delete();
-    return ref.set(FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:it.kind !== 'projects' });
+    return ref.set(FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() })), it.kind === 'projects' && prjCloudOn()), { merge:it.kind !== 'projects' });
   },
 
   sameDoc: function(mine, theirs){
@@ -556,7 +563,7 @@ var FB = {
       if (!col){ console.warn('نوع بلا مجموعة: ' + it.kind); col = 'misc'; }
       var ref = DB.col(col).doc(String(it.id));
       if (it.v === null) w.delete(ref);
-      else w.set(ref, FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() }))), { merge:it.kind !== 'projects' });
+      else w.set(ref, FB.clean(FB.live(it.kind, Object.assign({}, it.v, { _by:STATE.meta.uid, _at:Date.now() })), it.kind === 'projects' && prjCloudOn()), { merge:it.kind !== 'projects' });
     });
     return w.commit();
   },
@@ -728,7 +735,7 @@ var FB = {
     return Promise.resolve().then(function(){
 
       if (false && rankOf(ROLE) > 30){
-        FB.feed('users', function(){ return true; }, function(){ return DB.col('users').limit(300); }, function(sn, full){
+        FB.feed('users', function(){ return true; }, function(){ return prjOrgQ(DB.col('users')).limit(300); }, function(sn, full){
           FB.readCount = (FB.readCount || 0) + sn.size;
           if (!STATE.users) STATE.users = {};
           sn.forEach(function(d){ var u = d.data(); if (usrOut(u)) return; STATE.users[d.id] = u; });

@@ -118,7 +118,8 @@ var ROLE = 'tech';
 PV.BOSS_EMAILS = ['admin@darbeel.local'];
 
 function isBossHere(){
-  try { var u = FB.auth && FB.auth.currentUser; return !!(u && PV.BOSS_EMAILS.indexOf(String(u.email || '').toLowerCase()) > -1); }
+  try { var u = FB.auth && FB.auth.currentUser; if (PV.FB_CFG && PV.FB_CFG.apiKey) return !!(u && u.uid && PV.BOSS_UID === u.uid);   /* a real cloud: the server's claim, never an email */
+    return !!(u && PV.BOSS_EMAILS.indexOf(String(u.email || '').toLowerCase()) > -1); }
   catch (e){ return false; }
 }
 

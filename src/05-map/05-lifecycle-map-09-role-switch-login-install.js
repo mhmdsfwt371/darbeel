@@ -1,5 +1,6 @@
 /* Role switching, logout, add-to-home-screen prompts (incl. iPhone) and the login page. */
 function roleWatch(v){
+  if (v.active === false && prjCloudOn()){ prjRevoked(true); return; }
   var nr = isBossHere() ? 'admin' : (roleKnown(v.role) ? v.role : 'tech');
   if (nr === ROLE) return;
   var was = (ROLES[ROLE] || {}).n || ROLE;
@@ -100,9 +101,10 @@ function signOut(){
 
   try { LSP.removeItem('drb14.session'); } catch (e){ LS_ERR = e; }
   STATE.meta.uid = ''; STATE.meta.online = false;
-  toast(t('خرجت — بياناتُك المحلية محفوظة'));
-
-  setTimeout(function(){ try { location.reload(); } catch (e){ LS_ERR = e; } }, 700);
+  PV.BOSS_UID = '';
+  var cloud = !!(PV.FB_CFG && PV.FB_CFG.apiKey), gone = function(){ setTimeout(function(){ try { location.reload(); } catch (e){ LS_ERR = e; } }, 700); };
+  toast(t(cloud ? 'خرجت — مُسحت بيانات المشاريع من هذا الجهاز' : 'خرجت — بياناتُك المحلية محفوظة'));
+  if (cloud){ PV.WIPING = true; prjWipeLocal().then(gone, gone); } else gone();
 }
 
 var INSTALL_EVT = null;
@@ -270,13 +272,13 @@ function autoSignIn(){
           if (!u){ res(false); return; }
           STATE.meta.uid = u.uid;
           STATE.meta.online = true;
-          DB.col('users').doc(u.uid).get().then(function(doc){
+          prjOwnDevice(u.uid).then(function(){ return prjClaim(u); }).then(function(){ return DB.col('users').doc(u.uid).get(); }).then(function(doc){
             FB.readCount = (FB.readCount || 0) + doc.size;
             var v = doc.exists ? (doc.data() || {}) : {};
 
             MYDOC.at = Date.now(); MYDOC.has = !!doc.exists;
             if (doc.exists){ STATE.users = STATE.users || {}; STATE.users[u.uid] = Object.assign({}, v); }
-            STATE.meta.name = v.name || lgRemembered();
+            STATE.meta.name = v.name || lgRemembered(); STATE.meta.org = v.org || '';
             ROLE = isBossHere() ? 'admin' : (roleKnown(v.role) ? v.role : 'tech');
             STATE.meta.role = ROLE;
 

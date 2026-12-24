@@ -42,6 +42,7 @@ function prjCloudBackendReady(){ return !!(FB.ready && FB.db && !(typeof window 
 function prjRequestActive(uid, req){
   return prjCloudScoped() && prjCloudBackendReady() && prjScopeSync() === uid && PV.PRJS_REQ === req;
 }
+function prjIn(p){ return typeof FB.open === 'function' ? FB.open(p) : p; }
 function prjPull(force){
   if (!prjCloudScoped()){ prjsMap(); return prjPullLocal(force); }
   var uid = prjScopeSync();
@@ -60,11 +61,11 @@ function prjPull(force){
     if (!result || !prjRequestActive(uid, req)) return;
     var m = Object.create(null);
     result.sn.forEach(function(d){
-      var p = d.data() || {};
+      var p = prjIn(d.data() || {});
       if (d.id !== 'main' && (result.admin || (Array.isArray(p.team) && p.team.indexOf(uid) !== -1))) m[d.id] = p;
     });
     PV.PRJS = m; PV.PRJS_ADMIN = result.admin; // Cloud index is memory-only.
-    var me = m[PV.PID];
+    var me = m[PV.PID]; if (!me && PV.PID !== 'main'){ prjRevoked(); return; }
     if (me && (+me._at || 0) > (+PV.PRJ._at || 0) && !PV.PRJ_DIRTY){
       var was = JSON.stringify([PV.PRJ.types, PV.PRJ.zones, PV.PRJ.items]);
       prjPut(me); if (prjGen() && JSON.stringify([me.types, me.zones, me.items]) !== was) prjVocab(); render(1);
@@ -144,7 +145,7 @@ function ptCode(P, ty){ var L = Object.keys(P.types || {}); return 'T' + (L.inde
 function npMake(){
   npKeep(); var N = PV.NP, b = npBase(), nmv = N.name.trim(), at = Date.now(), me = STATE.meta.name || ''; if (!nmv){ toast(t('اكتب اسم المشروع')); var e = document.getElementById('np_name'); if (e) e.focus(); return; }
   if (!N.start || !N.end || N.end <= N.start){ toast(t('موعد النهاية بعد البداية')); return; }
-  var id = 'p' + at.toString(36), P = Object.assign(b, { id:id, name:nmv, client:N.client.trim(), geo:N.geo, start:N.start, end:N.end, budget:cfgN(N.budget), warranty:12, code:'P' + at.toString(36).slice(-3).toUpperCase(), status:'live', lang:LANG, at:at, by:me, zones:splitL(N.zones).length ? splitL(N.zones) : b.zones }), L = [];
+  var id = 'p' + at.toString(36), P = Object.assign(b, { id:id, name:nmv, client:N.client.trim(), geo:N.geo, start:N.start, end:N.end, budget:cfgN(N.budget), warranty:12, code:'P' + at.toString(36).slice(-3).toUpperCase(), status:'live', closed:'', team:prjCloudScoped() ? [prjCloudUid()] : [], lang:LANG, at:at, by:me, zones:splitL(N.zones).length ? splitL(N.zones) : b.zones }), L = [];
   P.contractor = PV.PRJ.contractor || ''; P.zones.forEach(function(z){ Object.keys(P.types).forEach(function(ty){ for (var i = 0; i < Math.min(2000, N.mix[ty] || 0); i++) L.push({ zone:z, type:ty }); }); });
   var seq = {}; L.forEach(function(x){ var q = seq[x.type] = (seq[x.type] || 0) + 1; x.id = P.code + '-' + ptCode(P, x.type) + '-' + ('000' + q).slice(-4); x.name = t(x.type) + ' ' + nm(q); x.sign = String(q); });
   prjCreate(P, L).then(function(){ prjsMap()[id] = P; prjRememberIndex(); shClose(); prjSwitch(id, 'prj'); }).catch(function(err){ softErr('إنشاء مشروع', err, 'لم يُنشأ المشروع، أعد المحاولة'); });
@@ -152,7 +153,7 @@ function npMake(){
 function prjCreate(P, sites){
   var was = PV.PID, docs = prjDocs(P, sites, STATE.meta.name || '', Date.now()), W = [], u = (typeof FB === 'object' && FB.uid) || ''; if (P.keep){ docs.settings.pmo = { lessons:P.keep, stake:{}, wplan:{}, retros:{} }; delete P.keep; }
   Object.keys(docs).forEach(function(c){ Object.keys(docs[c]).forEach(function(k){ W.push(['projects/' + P.id + '/' + c, k, docs[c][k]]); }); });
-  P.sum = { n:sites.length, sv:0, ins:0, ok:0, hand:0, at:Date.now() }; P.stage = 'plan'; var b = FB.db.batch(), now = Date.now(); W.forEach(function(w){ b.set(FB.db.collection(w[0]).doc(w[1]), Object.assign({}, w[2], { _at:now, _by:u })); }); b.set(FB.db.collection('projects').doc(P.id), Object.assign({}, P, { _at:now, _by:u })); return b.commit();
+  P.sum = { n:sites.length, sv:0, ins:0, ok:0, hand:0, at:Date.now() }; P.stage = 'plan'; var b = FB.db.batch(), now = Date.now(); W.forEach(function(w){ b.set(FB.db.collection(w[0]).doc(w[1]), FB.clean(Object.assign({}, w[2], { _at:now, _by:u }))); }); b.set(FB.db.collection('projects').doc(P.id), FB.clean(Object.assign({}, P, { _at:now, _by:u }), prjCloudOn())); return b.commit();
 }
 /* What a finished project teaches the next one: its real kits, questions, challenges and lessons. */
 function prjReuse(){

@@ -85,7 +85,7 @@ function liveSmall(){
   pulseStop(); setTimeout(function(){ pulseWatch(); bridgeWatch(); }, 0);
   var watch = function(col, apply, cap, filt, filt2, newest){
     try {
-      var q = DB.col(col);
+      var q = DB.col(col); if (col === 'users') q = prjOrgQ(q);
 
       if (filt) q = filt.length === 3 ? q.where(filt[0], filt[1], filt[2]) : q.where(filt[0], '==', filt[1]);
       if (filt2) q = q.where(filt2[0], filt2[1], filt2[2]);

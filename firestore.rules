@@ -2,12 +2,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    function isBoss(){ return request.auth != null
-        && request.auth.token.get('email', '') in ['admin@darbeel.local']; }
     function uPath() { return /databases/$(db)/documents/users/$(request.auth.uid); }
     function uHas()  { return request.auth != null && exists(uPath()); }
     function uDoc()  { return get(uPath()).data; }
-    function ok()    { return isBoss() || (uHas() && uDoc().get('active', true) != false); }
+    // An active account, in any customer's organisation. Projects use this one.
+    function act()   { return uHas() && uDoc().get('active', true) != false; }
+    // Owner access comes from a claim the server signs, never from an email address, a role or a rank.
+    function trustedProjectAdmin() { return act() && request.auth.token.get('project_admin', false) == true; }
+    function isBoss(){ return trustedProjectAdmin(); }
+    // The first project's collections sit at the top level, outside any project.
+    // Only accounts whose organisation is 'main' reach them; an account without one does not.
+    function ok()    { return isBoss() || (act() && uDoc().get('org', '') == 'main'); }
     function knownRole(r){ return r in ['exec', 'admin', 'engineer', 'dispatch', 'supervisor', 'viewer', 'tech', 'cprep', 'casm', 'cins', 'buyer', 'store', 'acct', 'helper', 'driver']; }
     function rolesPath(){ return /databases/$(db)/documents/settings/roles; }
     function customRole(r){
@@ -83,14 +88,16 @@ service cloud.firestore {
     // Keep existing limited self-password edits and inactive low-privilege signup.
     // Existing pending-invite activation needs a server-managed replacement before deployment.
     match /users/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || ok());
+      // Names, phones and roles stay inside one customer's organisation.
+      allow read: if request.auth != null && (request.auth.uid == uid || isBoss() || (act() && resource.data.org == uDoc().org));
       allow create, update: if trustedProjectAdmin()
         || (request.auth.uid == uid && exists(uPath())
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange', 'pwAt', '_at', '_by'])
             && request.resource.data.get('mustChange', false) == false)
         || (request.auth.uid == uid && !exists(uPath())
             && request.resource.data.get('role', '') == 'tech'
-            && request.resource.data.get('active', true) == false);
+            && request.resource.data.get('active', true) == false
+            && !('org' in request.resource.data));
       allow delete: if trustedProjectAdmin() && request.auth.uid != uid;
     }
     // Quarantine the observed legacy global record collection. Trusted migration
@@ -146,8 +153,8 @@ service cloud.firestore {
     match /settings/contacts { allow read: if !viewer() && pm('phones', 'r', canW()); allow write: if pm('phones', 'w', mgr()); }
     match /settings/cotel    { allow read: if !viewer() && pm('phones', 'r', canW()); allow write: if pm('phones', 'w', mgr()); }
     match /settings/wtask    { allow read: if ok(); allow write: if ok() && (myRank() >= 90 || role() == 'viewer'); }
-    match /settings/perms    { allow read: if ok(); allow write: if trustedProjectAdmin(); }
-    match /settings/roles    { allow read: if ok(); allow write: if trustedProjectAdmin(); }
+    match /settings/perms    { allow read: if act(); allow write: if trustedProjectAdmin(); }
+    match /settings/roles    { allow read: if act(); allow write: if trustedProjectAdmin(); }
     match /settings/extApi { allow read: if mgr(); }
     match /settings/cost { allow read: if mgr() || (ok() && role() == 'exec'); allow write: if false; }
     match /settings/tafappr { allow read: if ok(); allow write: if ok() && (mgr() || role() == 'dispatch') && (resource == null ? request.resource.data.keys().hasOnly(['m', 'at', '_by', '_at']) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'at', '_by', '_at'])); }
@@ -155,7 +162,8 @@ service cloud.firestore {
     match /settings/expo { allow read: if isBoss() || mgr() || (ok() && role() == 'exec'); allow write: if (isBoss() || mgr()) && (resource == null ? request.resource.data.keys().hasOnly(['url', 'devs', 'at', '_by', '_at']) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['url', 'devs', 'at', '_by', '_at'])); }  
     match /settings/{id} {
       allow read: if ok() && id != 'contacts' && id != 'cotel' && id != 'sysreport' && id != 'pmo' && id != 'extApi' && id != 'cost' && id != 'integPub' && id != 'expo' && id != 'risks';
-      allow write: if pm('settings', 'w', mgr()) && id != 'roles' && id != 'perms' && id != 'sysreport' && id != 'expo' && id != 'cost' && id != 'risks' && id != 'pmo';  
+      allow write: if pm('settings', 'w', mgr()) && id != 'roles' && id != 'perms' && id != 'sysreport' && id != 'expo' && id != 'cost' && id != 'risks' && id != 'pmo'
+        && !(id in ['bridge', 'contacts', 'cotel', 'tafappr', 'camappr']);  
     }
     match /colist/{id} {
       allow read: if pm('colist', 'r', ok());
@@ -201,7 +209,7 @@ service cloud.firestore {
     match /hse/{id} { allow read: if pm('hse', 'r', ok()); allow create, update: if pm('hse', 'w', canW()); allow delete: if pm('hse', 'd', mgr()); }
     match /ncr/{id} { allow read: if pm('ncr', 'r', ok()); allow create: if pm('ncr', 'w', canW()); allow update: if pm('ncr', 'a', mgr()); allow delete: if pm('ncr', 'd', mgr()); }
     match /ipc/{id} { allow read: if pm('ipc', 'r', mgr() || viewer()); allow create, update: if pm('ipc', 'w', mgr()); allow delete: if false; }
-    match /presence/{uid} { allow read: if ok(); allow create, update: if ok() && request.auth.uid == uid; allow delete: if mgr(); }
+    match /presence/{uid} { allow read: if isBoss() || (act() && resource.data.org == uDoc().org); allow create, update: if act() && request.auth.uid == uid && request.resource.data.get('org', '') == uDoc().get('org', ''); allow delete: if mgr(); }
     match /bugs/{id} {
       allow read:   if ok() && (myRank() >= 90 || resource.data.uid == request.auth.uid);
       allow create: if ok();
@@ -211,27 +219,32 @@ service cloud.firestore {
     match /misc/{id} { allow read, write: if false; }
     // Other projects: every record lives under its own project, and only its people reach it.
     function prjTeam(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('team', []); }
-    // Test-only tenant isolation candidate: explicit membership or a server-issued project admin claim.
-    // Do not deploy before coordinated role provisioning, scoped client queries and legacy migration.
-    function trustedProjectAdmin() { return ok() && request.auth.token.get('project_admin', false) == true; }
-    function inPrj(pid)   { return ok() && (trustedProjectAdmin() || request.auth.uid in prjTeam(pid)); }
+    // After the write: a project and its first records are created in one batch.
+    function prjAfter(pid) { return getAfter(/databases/$(db)/documents/projects/$(pid)).data; }
+    // Explicit membership or a server-issued project admin claim. No rank, name or empty-team shortcut.
+    function inPrj(pid)   { return act() && (trustedProjectAdmin() || request.auth.uid in prjTeam(pid)); }
+    function inPrjNew(pid){ return act() && (trustedProjectAdmin() || request.auth.uid in prjAfter(pid).get('team', [])); }
+    function pMgr()       { return role() in ['engineer', 'admin']; }
+    function pCanW()      { return pMgr() || role() in ['supervisor', 'buyer', 'store', 'acct'] || field(); }
     function prjMoney(c)  { return c in ['purchases', 'ipc', 'accounts', 'bonus']; }
     function prjLog(c)    { return c in ['events', 'hbev']; }
     function prjPlan(c)   { return c in ['settings', 'baseline', 'newsites', 'sites', 'changes', 'teams', 'risks']; }
     function prjOpen(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('closed', '') == ''; }
+    function prjOpenNew(pid) { return prjAfter(pid).get('closed', '') == ''; }
     match /projects/{pid} {
-      allow read: if ok() && (trustedProjectAdmin() || request.auth.uid in resource.data.get('team', []));
+      allow read: if act() && (trustedProjectAdmin() || request.auth.uid in resource.data.get('team', []));
       allow create: if trustedProjectAdmin() && pid != 'main'
                     && request.auth.uid in request.resource.data.get('team', []);
       allow update: if trustedProjectAdmin()
-                    || (mgr() && inPrj(pid)
+                    || (pMgr() && inPrj(pid)
                         && request.resource.data.get('team', []) == resource.data.get('team', []));
       allow delete: if trustedProjectAdmin();
       match /{c}/{id} {
-        allow read: if inPrj(pid) && (!prjMoney(c) || mgr() || role() in ['exec', 'buyer', 'acct']);
-        allow create: if inPrj(pid) && prjOpen(pid) && (prjLog(c) || (prjMoney(c) ? (mgr() || role() in ['buyer', 'acct']) : prjPlan(c) ? (mgr() || myRank() >= 70) : canW()));
-        allow update: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && (prjMoney(c) || prjPlan(c) ? mgr() : canW());
-        allow delete: if inPrj(pid) && !prjLog(c) && mgr();
+        allow read: if inPrj(pid) && (!prjMoney(c) || pMgr() || role() in ['exec', 'buyer', 'acct']);
+        allow create: if inPrjNew(pid) && prjOpenNew(pid) && (prjLog(c) || (prjMoney(c) ? (pMgr() || role() in ['buyer', 'acct']) : prjPlan(c) ? (pMgr() || myRank() >= 70) : pCanW()));
+        allow update: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && (prjMoney(c) || prjPlan(c) ? pMgr() : pCanW());
+        // A closed project is a record: nothing in it is deleted until it is reopened.
+        allow delete: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && pMgr();
       }
     }
   }
