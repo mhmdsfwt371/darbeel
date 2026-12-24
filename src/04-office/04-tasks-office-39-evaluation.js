@@ -40,7 +40,8 @@ function evGantt(L){
     + '<div class="pj-gx"><b></b><span><time>' + esc(fmtDate(a, { day:'numeric', month:'short' })) + '</time><time>' + esc(fmtDate(b, { day:'numeric', month:'short' })) + '</time></span><small></small></div><p class="pj-lg"><i class="p"></i>' + esc(t('المخطّط')) + '<i class="f"></i>' + esc(t('الفعلي')) + '</p></div>';
 }
 function evEmpty(){ return '<section class="hm-hero hm-ok"><h2>' + esc(t('يبدأ التقييم مع أول تسليم')) + '</h2></section>'; }
-function evHead(E){ var ok = E.crit.filter(function(x){ return x.ok; }).length, n = E.crit.length, st = prjStage(E.S); return '<section class="hm-hero pj-hero" style="--pj:' + esc(PV.PRJ.clr || '#0E7C66') + '"><div class="hm-tags"><b>' + esc(t(PV.PRJ.closed ? 'مشروع مغلق' : 'التقييم حتى اليوم')) + '</b></div><h2>' + (n ? esc(ok === n ? t('حقق كل معايير النجاح') : t('حقق') + ' ' + nm(ok) + ' ' + t('من') + ' ' + nm(n) + ' ' + t('معايير')) : esc(t(PV.PRJ.name))) + '</h2>' + prjPath(PV.PRJ.closed ? 'done' : st) + '</section>'; }
+function evBehind(E){ var td = dayKey(Date.now()); return PV.PRJ.closed ? [] : (E.st || []).filter(function(x){ if (x.done || !x.tot || !x.pe) return false; if (x.v > 0 || x.pe < td) return true; var a = x.ps || x.as; return !!a && a < td && x.got / x.tot < 0.9 * isoGap(a, td) / Math.max(1, isoGap(a, x.pe)); }); }
+function evHead(E){ var beh = evBehind(E); var ok = E.crit.filter(function(x){ return x.ok; }).length, n = E.crit.length, st = prjStage(E.S); return '<section class="hm-hero pj-hero" style="--pj:' + esc(PV.PRJ.clr || '#0E7C66') + '"><div class="hm-tags"><b>' + esc(t(PV.PRJ.closed ? 'مشروع مغلق' : 'التقييم حتى اليوم')) + '</b></div><h2>' + (n ? esc(ok === n ? t(beh.length ? 'المعايير المقيسة محققة' : 'حقق كل معايير النجاح') : t('حقق') + ' ' + nm(ok) + ' ' + t('من') + ' ' + nm(n) + ' ' + t('معايير')) : esc(t(PV.PRJ.name))) + '</h2>' + (beh.length ? '<p class="pj-bh">' + esc(t('متأخر عن الخطة') + ': ' + beh.map(function(x){ return t(x.n); }).join(LANG === 'en' ? ', ' : '، ')) + '</p>' : '') + prjPath(PV.PRJ.closed ? 'done' : st, 0, E.S) + '</section>'; }
 function evMain(){
   var E = evData(), S = E.S; if (!S.ins) return '<div class="hm">' + evHead(E) + evEmpty() + '</div>';
   var tiles = E.crit.map(function(x){ return evNum(x.c.n, evU(x.c, x.v), x.ok ? 'ok' : 'bad', esc(t('المستهدف')) + ' <span dir="ltr">' + (x.c.op === '>=' ? '\u2265' : '\u2264') + '</span> ' + evU(x.c, x.c.v)); }).join('');
@@ -93,6 +94,6 @@ function evSheet(){
 }
 if (typeof SHEETS === 'object' && SHEETS) SHEETS.eval = evSheet; else setTimeout(function(){ if (typeof SHEETS === 'object' && SHEETS) SHEETS.eval = evSheet; }, 0);
 /* The five stages with their planned and real dates, at the top of the executive report. */
-function execStages(){ var g = evGantt(evStages()); return card('مراحل المشروع', prjPath(prjStage(prjSum())) + g); }
+function execStages(){ var g = evGantt(evStages()); return card('مراحل المشروع', prjPath(prjStage(prjSum()), 0, prjSum()) + g); }
 PAGE.eval = { t:'التقييم', l:'نتيجة المشروع على معايير نجاحه.', body:function(){ return tabHead('eval') + ({ evdev:evDev, evpar:evPar, evnext:evNext }[tabCur('eval')] || evMain)(); } };
 genFitLate();

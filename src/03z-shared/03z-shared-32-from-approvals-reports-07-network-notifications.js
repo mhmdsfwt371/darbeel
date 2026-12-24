@@ -240,6 +240,7 @@ function notifSettingsCard(){
 PV.POP_T = 0;
 
 function notifPop(n){
+  if (!PV.FB_CFG.apiKey && Date.now() - (PV.IN_AT || (PV.IN_AT = Date.now())) < 20000) return;   /* the open demo: the bell already counts what waited */
   if (!n || typeof document === 'undefined' || !document.body) return;
   if (npopMuted()) return;
   var wrap0 = document.getElementById('notifPop'), now0 = Date.now();

@@ -246,7 +246,7 @@ function pageHead(eyebrow, title, lede, right){
   if (lede && typeof helpOf === 'function' && helpOf(TABS[CUR] ? tabCur(CUR) : CUR)) lede = '';
   if (TABS[CUR] && tabCur(CUR) !== CUR){ var tbN = TABS[CUR].filter(function(x){ return x[0] === tabCur(CUR); })[0]; if (tbN){ eyebrow = (navGroupOf(CUR) ? t(navGroupOf(CUR)) + ' · ' : '') + t(title); title = tbN[1]; } }
   var canExp = (typeof SHEETS === 'object') && !!SHEETS[CUR];
-  return '<div class="page-head"><div><span class="eyebrow">'+esc(t(eyebrow))+'</span>'
+  return '<div class="page-head"><div>' + (t(eyebrow) === t(title) ? '' : '<span class="eyebrow">'+esc(t(eyebrow))+'</span>')
     + '<h1>'+esc(t(title))+'</h1>'
     + (lede ? '<p class="lede">'+esc(t(lede))+'</p>' : '') + '</div>'
     + '<div class="head-acts">'

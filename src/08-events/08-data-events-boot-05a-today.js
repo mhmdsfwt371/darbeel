@@ -165,13 +165,21 @@ function hmOwners(){
     return '<div class="hm-row"><button type="button" class="hm-m" data-hmwho="' + esc(o.n) + '"><b>' + esc(dispName(o.n)) + '</b><small>' + esc(bits) + (o.old ? ' \u00b7 ' + esc(t('منذ')) + ' ' + esc(hmAgo(hmDays(Date.parse(o.old)))) : '') + '</small></button>'
       + (may('edit') && o.n !== STATE.meta.name ? btn((PV.HM.told || {})[o.n] ? 'ذُكّر' : 'ذكّره', 'btn-quiet btn-sm', ' data-hmtell="' + esc(o.n) + '"' + ((PV.HM.told || {})[o.n] ? ' disabled' : '')) : '') + '</div>'; }).join('') + '</section>';
 }
+/* Dates read as people say them; the year shows when it is not this one. */
+function hmDate(d){ var x = typeof d === 'number' ? dayKey(d) : String(d || ''); return x ? fmtDate(x, x.slice(0, 4) === dayKey(Date.now()).slice(0, 4) ? { day:'numeric', month:'long' } : { day:'numeric', month:'long', year:'numeric' }) : ''; }
+/* On a phone the top bar keeps the project, the page and sync; the helpers move to the foot of the menu. */
+function barTools(){
+  var T = document.querySelector('.topbar-tools'), F = document.querySelector('.sidebar-foot'), B = document.querySelector('.topbar'); if (!T || !F || !B || typeof window.matchMedia !== 'function') return;
+  var m = !!window.matchMedia('(max-width:720px)').matches; if (m && T.parentNode !== F) F.insertBefore(T, F.firstChild); else if (!m && T.parentNode !== B) B.appendChild(T);
+  if (!barTools.on){ barTools.on = 1; window.addEventListener('resize', barTools); }
+}
 /* Where the project stands against its dates, from the work itself. */
 function hmStage(name, done, tot, due, week, page){
   var left = Math.max(0, tot - done), rate = week / 7, days = rate > 0 ? Math.ceil(left / rate) : 0, eta = days ? Date.now() + days * 864e5 : 0, lateBy = due && eta && eta > due ? Math.ceil((eta - due) / 864e5) : 0;
-  var v = !left ? ['اكتمل', 'ok'] : !due ? ['', ''] : due < Date.now() ? [t('فات موعده') + ' ' + dayKey(due), 'bad'] : !rate ? [t('لا إنجاز منذ أسبوع'), 'bad'] : lateBy ? [t('يتأخر') + ' ' + hmDn(lateBy), 'bad'] : ['يلحق موعده', 'ok'];
+  var v = !left ? ['اكتمل', 'ok'] : !due ? ['', ''] : due < Date.now() ? [t('فات موعده') + ' ' + hmDate(due), 'bad'] : !rate ? [t('لا إنجاز منذ أسبوع'), 'bad'] : lateBy ? [t('يتأخر') + ' ' + hmDn(lateBy), 'bad'] : ['يلحق موعده', 'ok'];
   var need = due > Date.now() && left ? Math.ceil(left / Math.max(1, (due - Date.now()) / 864e5)) : 0, pace = need && lateBy ? nm(Math.round(rate * 10) / 10) + ' ' + t('في اليوم والمطلوب') + ' ' + nm(need) : '';
   var p = tot ? Math.floor(done / tot * 100) : 0, tag = page && seesPage(PARENT[page] || page) ? ['button type="button" data-p="' + page + '"', 'button'] : ['div', 'div'];
-  return '<' + tag[0] + ' class="hm-st"><span class="hm-sth"><b>' + esc(t(name)) + '</b><span class="num">' + nm(p) + '٪</span></span><span class="hm-track"><i style="width:' + p + '%"></i></span><small>' + nm(done) + ' ' + esc(t('من')) + ' ' + nm(tot) + (v[0] ? ' \u00b7 <em class="' + v[1] + '">' + esc(t(v[0])) + '</em>' : '') + (due && left ? ' \u00b7 <span class="num">' + dayKey(due) + '</span>' : '') + (pace ? '<br>' + esc(pace) : '') + '</small></' + tag[1] + '>';
+  return '<' + tag[0] + ' class="hm-st"><span class="hm-sth"><b>' + esc(t(name)) + '</b><span class="num">' + nm(p) + '٪</span></span><span class="hm-track"><i style="width:' + p + '%"></i></span><small>' + nm(done) + ' ' + esc(t('من')) + ' ' + nm(tot) + (v[0] ? ' \u00b7 <em class="' + v[1] + '">' + esc(t(v[0])) + '</em>' : '') + (due && left && due >= Date.now() ? ' \u00b7 <time>' + esc(hmDate(due)) + '</time>' : '') + (pace ? '<br>' + esc(pace) : '') + '</small></' + tag[1] + '>';
 }
 function hmProject(){
   var r = effRole(ROLE); if (!(rankOf(ROLE) >= rankOf('supervisor') || r === 'viewer') || (typeof roleOnly === 'function' && roleOnly()) || isCrewRole(ROLE)) return '';
@@ -180,9 +188,9 @@ function hmProject(){
   Object.keys(STATE.inss || {}).forEach(function(k){ var x = STATE.inss[k]; if (insDone(k)){ ins++; if ((+x.at || 0) > wk) insW++; } if (x && x.hand){ ho++; if ((+x.hand.at || 0) > wk) hoW++; } });
   var M = mileList().filter(function(m){ return mileDone(m) < 1 && mileDateOf(m); }).slice(0, 3), td = dayKey(Date.now()), last = mileList().map(mileDateOf).filter(Boolean), dH = 0;
   mileList().forEach(function(m){ if (/تسليم/.test(m.n) && !dH) dH = Date.parse(mileDateOf(m)) || 0; });
-  return (typeof prjPath === 'function' ? '<div class="hm-path">' + prjPath(prjStage(prjSum())) + '</div>' : '') + '<section class="hm-proj">' + hmStage('المسح', ap, tot, +cfgGet('dueSurvey') || 0, apW, 'pace') + hmStage('التركيب', ins, tot, +cfgGet('dueInstall') || 0, insW, 'pace') + hmStage('التسليم', ho, tot, dH, hoW, may('approve') ? 'hand' : 'pace') + '</section>'
+  return (typeof prjPath === 'function' ? '<div class="hm-path">' + prjPath(prjStage(prjSum()), 0, prjSum()) + '</div>' : '') + '<section class="hm-proj">' + hmStage('المسح', ap, tot, +cfgGet('dueSurvey') || 0, apW, 'pace') + hmStage('التركيب', ins, tot, +cfgGet('dueInstall') || 0, insW, 'pace') + hmStage('التسليم', ho, tot, dH, hoW, may('approve') ? 'hand' : 'pace') + '</section>'
     + (M.length ? '<section class="hm-list"><h3><span>' + esc(t('المواعيد القادمة')) + '</span></h3>' + M.map(function(m){ var d = mileDateOf(m), n = Math.ceil((Date.parse(d) - Date.now()) / 864e5), w = typeof wbsRow === 'function' ? wbsRow(m.id) : null, dep = m.dep ? (mileList().filter(function(x){ return x.id === m.dep; })[0] || {}).n : '';
-        return '<button type="button" class="hm-row" data-p="' + (seesPage('wbs') ? 'wbs' : 'miles') + '"><span class="hm-m"><b>' + esc(m.n) + '</b><small>' + [w && w.resp ? esc(w.resp) : '', dep ? esc(t('بعد')) + ' ' + esc(dep) : ''].filter(Boolean).join(' \u00b7 ') + '</small></span><span class="hm-e"><b class="num' + (d < td ? ' bad' : '') + '">' + esc(d) + '</b><small>' + (d < td ? esc(t('متأخر')) + ' ' : esc(t('بعد')) + ' ') + esc(hmDn(n)) + '</small></span></button>'; }).join('') + '</section>' : '');
+        return '<button type="button" class="hm-row" data-p="' + (seesPage('wbs') ? 'wbs' : 'miles') + '"><span class="hm-m"><b>' + esc(m.n) + '</b><small>' + [w && w.resp ? esc(w.resp) : '', dep ? esc(t('بعد')) + ' ' + esc(dep) : ''].filter(Boolean).join(' \u00b7 ') + '</small></span><span class="hm-e"><b class="' + (d < td ? 'bad' : '') + '">' + esc(hmDate(d)) + '</b><small>' + (d < td ? esc(t('متأخر')) + ' ' : esc(t('بعد')) + ' ') + esc(hmDn(n)) + '</small></span></button>'; }).join('') + '</section>' : '');
 }
 function hmMoney(){ var cap = cfgN(cfgGet('budCap')) || 0, sp = buysSpent(); if (!cap) return ''; var p = Math.min(100, Math.round(sp / cap * 100)); return '<section class="hm-proj"><button type="button" class="hm-st" data-hmq="p|buys"><span class="hm-sth"><b>' + esc(t('المنصرف من الميزانية')) + '</b><span class="num">' + nm(p) + '٪</span></span><span class="hm-track"><i style="width:' + p + '%"></i></span><small>' + nm(sp) + ' ' + esc(t('من')) + ' ' + nm(cap) + ' ' + esc(t('ريال')) + '</small></button></section>'; }
 function hmVehicle(){

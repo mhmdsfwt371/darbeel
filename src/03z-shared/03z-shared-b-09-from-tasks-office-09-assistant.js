@@ -305,7 +305,7 @@ function assistBadgeSync(){
   var n = assistWarnCount(), dot = b.querySelector('.tb-dot'); if (dot) dot.hidden = !n;
   b.setAttribute('aria-label', t('عقل النظام') + (n ? ' — ' + t('في جهازك ما يحتاج حلًّا') : '')); b.title = t('عقل النظام');
 
-  if (!assistBadgeSync.tipped && lsGet('drb14.assisttip') !== '1' && typeof ROLE !== 'undefined' && ROLE && document.getElementById('nav')){
+  if (PV.FB_CFG.apiKey && !assistBadgeSync.tipped && lsGet('drb14.assisttip') !== '1' && typeof ROLE !== 'undefined' && ROLE && document.getElementById('nav')){
     assistBadgeSync.tipped = true; lsSet('drb14.assisttip', '1');
     var tip = document.createElement('div'); tip.id = 'assistTip'; tip.setAttribute('role', 'status');
     var r = b.getBoundingClientRect(); tip.style.cssText = 'position:fixed;top:' + Math.round(r.bottom + 8) + 'px;inset-inline-end:8px;max-width:260px;z-index:1960;background:#5B2A62;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35)';

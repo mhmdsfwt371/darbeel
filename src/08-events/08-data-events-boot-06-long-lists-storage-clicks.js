@@ -174,6 +174,7 @@ function render0Tail(wasCur, p, pl, wasTab){
     } } catch (eRV){ PV.DS_ERR = eRV; } }
   var pwB = document.getElementById('pwBtn');
   if (pwB) pwB.textContent = '' + t('تغيير كلمة المرور');
+  var fmS = document.querySelector('#footMore summary'); if (fmS && fmS.textContent !== t('الحساب')) fmS.textContent = t('الحساب'); barTools();
 
   syncBadge();
   try { if (typeof chTopSync === 'function') chTopSync(); } catch (eCT){ LS_ERR = eCT; }
@@ -297,7 +298,7 @@ function enterApp(user, pass){
     setTimeout(function(){ liveWatch(); liveSmall(); pulseWatch(); presenceBeat(true); }, 1200);
     setTimeout(function(){ try { if (typeof gmapsKick === 'function') gmapsKick(); } catch (e){ LS_ERR = e; } }, 4000);
     first.then(function(n){
-      if (n) toast(nm(n) + ' ' + t('سجلًّا من النسخة السابقة'));
+      if (n && PV.FB_CFG.apiKey) toast(nm(n) + ' ' + t('سجلًّا من النسخة السابقة'));
       return FB.pullStatic().catch(function(){ return 0; }).then(pullDelta);
     }).then(function(){ statBump(); render(1); liveWatch(); })
       .catch(function(e){
