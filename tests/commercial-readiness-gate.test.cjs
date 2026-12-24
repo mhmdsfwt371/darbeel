@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {assess}=require('./commercial-readiness-gate.cjs');
+const bad=(rules='',projects='',registry='')=>assess(rules,projects,registry).filter(x=>x.blocked).map(x=>x.id);
+test('open metadata flagged',()=>assert.deepEqual(bad('match /projects/{pid} { allow read: if ok(); }'),['PROJECT_METADATA_OPEN']));
+test('empty membership flagged',()=>assert.deepEqual(bad('prjTeam(pid).size() == 0'),['EMPTY_TEAM_BYPASS']));
+test('rank bypass flagged',()=>assert.deepEqual(bad('function inPrj(pid) { return ok() && myRank() >= 90; }'),['RANK_BYPASS']));
+test('unfiltered query flagged',()=>assert.deepEqual(bad('','DB.col("projects").get()'),['UNFILTERED_PROJECT_QUERY']));
+test('UI empty team fallback flagged',()=>assert.deepEqual(bad('','function prjSees(P){return !P.team || !P.team.length}'),['LOCAL_EMPTY_TEAM_BYPASS']));
+test('legacy global switch requires review',()=>assert.deepEqual(bad('','','if (PV.PID === "main") return x;'),['LEGACY_MAIN_GLOBAL_PATH']));
+test('absent patterns are not an emulator verdict',()=>assert.equal(assess('','where("team","array-contains",uid)','').every(x=>!x.blocked),true));
