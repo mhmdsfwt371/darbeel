@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "status": "client_project_index_candidate_mocked_tests_pass_not_release_ready",
+  "source_parent": "80cab50064e4b8c129041975158c5c78128e460f",
+  "reviewed_canonical_main": "0424c40b747732776587ea9482a9e8aabce4d288",
+  "canonical_observation": "Canonical project-index prefix and signOut body matched the isolated baseline exactly, although full files and main history have unrelated later changes. Reconcile/retest on latest full checkout before release.",
+  "production_release_ready": false,
+  "candidate_blobs": {
+    "src/04-office/04-tasks-office-38-projects.js": "5279a0ebf3fe935047e3ea3463486c09dd0e075e",
+    "src/05-map/05-lifecycle-map-09-role-switch-login-install.js": "7386d441a62e7cd959769ea381761e3b56b61d0d",
+    "tests/project-index-scope.test.cjs": "2fb62cddca979ddd3256efd5cf213c001dcfe990"
+  },
+  "verification": {
+    "node": "24.24.0",
+    "syntax_files": 2,
+    "syntax": "PASS",
+    "command": "node --test tests/project-index-scope.test.cjs",
+    "tested": 12,
+    "pass": 12,
+    "fail": 0,
+    "log_sha256": "8766a4df1fb7bacf2adb42b2f31923963d0bbaee64e730dec96b7dda756a89ad",
+    "scope": "Node VM actual source functions plus synthetic mocked SDK, auth, cache and UI; not a browser/PWA full-build test"
+  },
+  "validated": [
+    "Authenticated UID-constrained Firestore compat query constructed with server-only source",
+    "Only verified server-issued active user project_admin claim can request unfiltered cloud query; role/name/rank do not grant this path; server rules separately enforce active account",
+    "Cloud SDK local fallback, missing or mismatched auth, server error fail closed",
+    "Cloud index memory-only and legacy shared drb.prjs not read/written; account UID change on access resets index; explicit signout clears visible index and discards late responses",
+    "Cloud excludes legacy main, empty/nonmember and name-only entries; rejects unauthorized project switch",
+    "Local standalone demo listing behavior preserved; not claimed as real tenant isolation",
+    "Atomic prjCreate body byte-identical; prjSave only project index persistence changed; sign-out only extra index reset hook"
+  ],
+  "limits": [
+    "No full real browser app build, compiled index.html/app-office.js/mirror artifacts are unchanged; do not deploy generated old artifacts",
+    "Active PV.PRJ and per-project drb.prj metadata, IndexedDB/LDB project records, startup before auth and all global collections still require coordinated identity-scoped cache design",
+    "Direct auth event-driven UI, token claim revocation/reconnect and offline data policy require device testing; this only invalidates on project-index access and explicit sign-out",
+    "Cloud classic-main path intentionally excluded from index pending authorized migration; no deleted/migrated data",
+    "Project creation and finance business flows not behaviorally tested; candidate rules still require trusted server provisioning and atomic-child validation",
+    "Reviewed tenant rights, user/global data privacy, canonical build/check, artifact parity, mobile E2E/export and acceptance remain blocked"
+  ],
+  "production_deployment": false,
+  "real_data_deleted": false,
+  "real_data_migrated": false,
+  "independently_reviewed": false
+}
