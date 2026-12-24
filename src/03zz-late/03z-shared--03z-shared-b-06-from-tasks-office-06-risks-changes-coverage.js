@@ -118,10 +118,10 @@ function chgAdd(){
   var why  = (document.getElementById('chgWhy') || {}).value || '';
   if (!why.trim()){ toast(t('اكتب المبرّر أولًا')); return; }
   var num = function(id){ var e = document.getElementById(id); return e ? (cfgN(e.value) || 0) : 0; };
-  CHANGES.push({ kind:kind, imp:imp, why:why, by:STATE.meta.name || '',
+  CHANGES.unshift(recNew('CR-', CHANGES, { kind:kind, imp:imp, why:why, by:STATE.meta.name || '',
                  at:Date.now(), st:'مقدَّم',
-                 dCost:num('chgCost'), dDays:num('chgDays'), dScope:num('chgScope') });
-  CORE.dirty('changes', 'CR-' + CHANGES.length, CHANGES[CHANGES.length-1]);
+                 dCost:num('chgCost'), dDays:num('chgDays'), dScope:num('chgScope') }));
+  CORE.dirty('changes', CHANGES[0].rid, CHANGES[0]);
   logEvent('طلب تغيير — ' + kind + ' · ' + imp);
   toast(t('قُدّم الطلب'));
   render(1);
@@ -160,10 +160,10 @@ function chgDecide(i, ok){
   c.st = ok ? 'معتمد' : 'مرفوض';
   c.decBy = STATE.meta.name || '';
   c.decAt = Date.now();
-  var no = 'CR-' + (i+1), applied = false;
+  var no = c.no, applied = false;
   if (ok) applied = chgApply(c, no);
   c.applied = applied;
-  CORE.dirty('changes', no, c);
+  CORE.dirty('changes', c.rid, c);
   logEvent((ok ? 'اعتماد' : 'رفض') + ' طلب تغيير — ' + no + ' \u00b7 ' + c.kind);
   toast(ok ? (applied ? t('اعتُمد وطُبِّق على خط الأساس') + ' \u00b7 ' + nm(BASE.ver) : t('اعتُمد — بلا أثرٍ مقيسٍ على خط الأساس')) : t('رُفض'));
   render(1);
@@ -175,10 +175,10 @@ function hseAdd(){
   var lost = cfgN((document.getElementById('hseLost') || {}).value);
   var why  = (document.getElementById('hseWhy') || {}).value || '';
   if (!why.trim()){ toast(t('اكتب الوصف والإجراء')); return; }
-  HSE.incidents.unshift({ kind:kind, site:site, lost:lost, why:why,
-                          by:STATE.meta.name || '', at:Date.now() });
+  HSE.incidents.unshift(recNew('INC-', HSE.incidents, { kind:kind, site:site, lost:lost, why:why,
+                          by:STATE.meta.name || '', at:Date.now() }));
   HSE.lost += lost;
-  CORE.dirty('hse', 'INC-' + HSE.incidents.length, HSE.incidents[0]);
+  CORE.dirty('hse', HSE.incidents[0].rid, HSE.incidents[0]);
   logEvent('حادث سلامة — ' + kind + (site ? ' · ' + site : ''), site);
   toast(t('سُجّل'));
   render(1);

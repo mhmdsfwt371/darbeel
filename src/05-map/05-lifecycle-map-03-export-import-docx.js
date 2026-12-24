@@ -205,7 +205,7 @@ var SHEETS = {
   ncr: function(){
     var out = [['المعرّف','النقطة','الفئة','الخطورة','الوصف','الحالة','المُبلِّغ']];
     NCRS.forEach(function(x, i){
-      out.push(['NCR-' + (i+1), x.site || '', x.cat, x.sev, x.why, x.st, x.by]);
+      out.push([x.no || '', x.site || '', x.cat, x.sev, x.why, x.st, x.by]);
     });
     return out;
   },
@@ -213,7 +213,7 @@ var SHEETS = {
     var out = [['المعرّف','الفترة','المبلغ','استقطاع ٪','الصافي','الحالة']];
     IPCS.forEach(function(x, i){
       var r = Math.round(x.amt * x.retPct / 100);
-      out.push(['IPC-' + (i+1), x.period, x.amt, x.retPct, x.amt - r, x.st]);
+      out.push([x.no || '', x.period, x.amt, x.retPct, x.amt - r, x.st]);
     });
     return out;
   },

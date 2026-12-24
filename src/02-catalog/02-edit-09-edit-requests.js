@@ -29,7 +29,7 @@ var GED_REG = {
 GED_REG.tr = { t:'تجربة', del:'trdel', list:function(){ return trialRows(); }, key:'id', save:function(){ trialSave(); }, may:'settings',
   f:[['n','اسم التجربة'], ['date','التاريخ'], ['hours','الساعات','n'], ['rep','رابط التقرير']] };
 GED_REG.hse = { t:'حادث سلامة', del:'hsedel', list:function(){ return HSE.incidents; }, key:'#', may:'approve',
-  save:function(id, x){ CORE.dirty('hse', 'INC-' + (HSE.incidents.length - (+id)), x); if (typeof hseRecount === 'function') hseRecount(); },
+  save:function(id, x){ CORE.dirty('hse', x.rid, x); if (typeof hseRecount === 'function') hseRecount(); },
   f:[['why','الوصف والإجراء'], ['kind','النوع'], ['site','النقطة'], ['lost','أيام ضائعة','n']] };
 GED_REG.depmem = { t:'عضو فريق', del:'depmemrm', list:function(){ var tm = teamOf(CTEAM_CUR); return tm ? tm.members : []; }, key:'#', may:'users',
   save:function(){ var tm = teamOf(CTEAM_CUR); if (tm) CORE.dirty('teams', tm.id, tm); },
@@ -79,9 +79,9 @@ function gedHtml(){
 }
 
 PV.GDEL_REG = {
-  ncr: { t:'بلاغ عدم مطابقة', anchor:'ncrok', may:'approve', run:function(i){ var x = NCRS[+i]; if (!x) return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('ncr', 'NCR-' + (+i + 1), x); return x.cat || ('NCR-' + (+i + 1)); } },
-  ipc: { t:'مستخلص', anchor:'ipcok', may:'money', run:function(i){ var x = IPCS[+i]; if (!x || x.st !== 'مقدَّم') return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('ipc', 'IPC-' + (+i + 1), x); return x.period || ('IPC-' + (+i + 1)); } },
-  chg: { t:'طلب تغيير', anchor:'chgok', may:'approve', run:function(i){ var x = CHANGES[+i]; if (!x || x.st !== 'مقدَّم') return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('changes', 'CR-' + (+i + 1), x); return x.kind || ('CR-' + (+i + 1)); } },
+  ncr: { t:'بلاغ عدم مطابقة', anchor:'ncrok', may:'approve', run:function(i){ var x = NCRS[+i]; if (!x) return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('ncr', x.rid, x); return x.cat || x.no; } },
+  ipc: { t:'مستخلص', anchor:'ipcok', may:'money', run:function(i){ var x = IPCS[+i]; if (!x || x.st !== 'مقدَّم') return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('ipc', x.rid, x); return x.period || x.no; } },
+  chg: { t:'طلب تغيير', anchor:'chgok', may:'approve', run:function(i){ var x = CHANGES[+i]; if (!x || x.st !== 'مقدَّم') return ''; x.st = 'ملغى'; x.cancelBy = STATE.meta.name || ''; x.cancelAt = Date.now(); CORE.dirty('changes', x.rid, x); return x.kind || x.no; } },
 
   mv:  { t:'حركة مخزون', anchor:'mvdel', direct:true, may:'inventory', run:function(id){ var L = STATE.moves || [], i = -1; L.forEach(function(m, k){ if (m && m.id === id) i = k; });
          if (i < 0) return ''; var m = L[i]; if (m.kind === 'استهلاك' || Date.now() - (+m.at || 0) >= 864e5) return ''; L.splice(i, 1); CORE.set('moves', id, null); return m.kind + ' · ' + m.item + ' × ' + m.qty; } },

@@ -512,7 +512,7 @@ PAGE.survey = { m:'الميدان', t:'متابعة العمل الميداني'
         ? cardFlush('البلاغات',
             table(['#','النقطة','الفئة','الخطورة','الوصف','الحالة',''],
               NCRS.map(function(x, i){
-                return ['<span class="num">NCR-' + nm(i+1) + '</span>',
+                return ['<span class="num">' + esc(x.no || '') + '</span>',
                         '<span class="num">' + esc(x.site || '—') + '</span>',
                         esc(x.cat),
                         pill(x.sev, x.sev==='جوهري'?'off':(x.sev==='متوسط'?'warn':'')),

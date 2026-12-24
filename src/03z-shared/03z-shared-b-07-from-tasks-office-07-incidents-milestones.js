@@ -6,7 +6,7 @@ function hseSet(i, patch){
   x.editBy = STATE.meta.name || '';
   x.editAt = Date.now();
   hseRecount();
-  CORE.dirty('hse', 'INC-' + (HSE.incidents.length - i), x);
+  CORE.dirty('hse', x.rid, x);
   logEvent('تعديل حادث — ' + x.kind + ' \u00b7 ' + Object.keys(patch).join('،'));
 }
 

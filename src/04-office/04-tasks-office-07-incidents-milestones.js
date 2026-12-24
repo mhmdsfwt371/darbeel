@@ -4,7 +4,7 @@ PAGE.ipc = { m:'القسم المالي', t:'الشؤون المالية',
   body:function(){
     var head = tabHead('ipc'), cur = tabCur('ipc');
     if (cur === 'budget') return head + (function(){
-    var B = { cap:cfgGet('budCap'), appAbove:cfgGet('budApp'), spent:buysSpent(), pending:0 };
+    var B = { cap:cfgGet('budCap'), appAbove:cfgGet('budApp'), spent:buysSpent(), pending:buysList().reduce(function(a, b){ return b.st === 'معتمد' ? a : a + (+b.amt || 0); }, 0) };
     return '<p class="lede" style="margin:0 0 16px">' + esc(t('الميزانية سقف يُقاس عليه المنصرف، وحد الاعتماد مبلغ فوقه يلزم اعتماد المهندس قبل أن تدخل العملية المنصرف المعتمد. صفر في أيٍّ منهما يعني بلا سقفٍ وبلا اعتماد.')) + '</p>'
       + (may('settings') ? card('الضبط',
           '<div class="grid cols-2">'
@@ -80,7 +80,7 @@ PAGE.ipc = { m:'القسم المالي', t:'الشؤون المالية',
     var v = (typeof evm === 'function') ? evm() : null;
     var paid = IPCS.filter(function(x){ return x.st === 'مصروف'; })
                    .reduce(function(a,x){ return a + x.amt; }, 0);
-    var pend = IPCS.filter(function(x){ return x.st !== 'مصروف'; })
+    var pend = IPCS.filter(function(x){ return x.st !== 'مصروف' && x.st !== 'ملغى'; })
                    .reduce(function(a,x){ return a + x.amt; }, 0);
     var earned = v ? v.EV : 0;
 
@@ -107,12 +107,12 @@ PAGE.ipc = { m:'القسم المالي', t:'الشؤون المالية',
             table(['#','الفترة','المبلغ','استقطاع','الصافي','الحالة',''],
               IPCS.map(function(x, i){
                 var ret = Math.round(x.amt * x.retPct / 100);
-                return ['<span class="num">IPC-' + nm(i+1) + '</span>', esc(x.period),
+                return ['<span class="num">' + esc(x.no || '') + '</span>', esc(x.period),
                         N(x.amt), N(ret), '<b>' + nm(x.amt - ret) + '</b>',
                         pill(x.st, x.st==='مصروف'?'ok':(x.st==='معتمد'?'acc':'warn')),
                         '<div class="actions">'
-                        + (x.st === 'مقدَّم' ? btn('اعتمد','btn-quiet btn-sm',' data-ipcok="' + i + '"') : '')
-                        + (x.st === 'معتمد' ? btn('صُرف','btn-quiet btn-sm',' data-ipcpay="' + i + '"') : '')
+                        + (x.st === 'مقدَّم' && may('approve') ? btn('اعتمد','btn-quiet btn-sm',' data-ipcok="' + i + '"') : '')
+                        + (x.st === 'معتمد' && may('approve') ? btn('صُرف','btn-quiet btn-sm',' data-ipcpay="' + i + '"') : '')
                         + '</div>'];
               }),
               ['','<b>' + t('الإجمالي') + '</b>',

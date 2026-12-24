@@ -13,6 +13,12 @@ var DEV_ID = (function(){
 })();
 PV._uidSeq = 0;
 function uid36(){ return DEV_ID + '-' + Date.now().toString(36) + '-' + (++PV._uidSeq).toString(36); }
+/* A record in the changes, non-conformity, incident and certificate registers keeps its own document (rid) and number (no).
+   The lists are sorted newest first, so a place in a list is not a number: with it, approving one record overwrote another. */
+function recNew(pre, L, x){ var m = 0; L.forEach(function(y){ var k = /^[A-Z]+-(\d+)$/.exec(String(y.no || y.rid || '')); if (k) m = Math.max(m, +k[1]); }); x.no = pre + (m + 1); x.rid = pre + uid36(); return x; }
+/* What is still waiting to upload stays in the list when the list is read again. */
+function recPend(kind, L){ (STATE.queue || []).forEach(function(q){ if (q.kind !== kind) return; for (var i = L.length - 1; i >= 0; i--) if (L[i].rid === q.id) L.splice(i, 1); if (q.v) L.push(Object.assign({ rid:q.id, no:q.id }, q.v)); }); return L; }
+function recOf(d){ var v = d.data(); v.rid = d.id; if (!v.no) v.no = d.id; return v; }
 
 var CORE = {
   get:  function(kind, id){ var b = STATE[kind]; return b ? b[id] : undefined; },
@@ -970,8 +976,8 @@ var FB = {
       FB.feed('changes', function(){ return office; }, function(){ return DB.col('changes').limit(1000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         var arr = [];
-        sn.forEach(function(d){ arr.push(d.data()); });
-        arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
+        sn.forEach(function(d){ arr.push(recOf(d)); });
+        recPend('changes', arr); arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
         CHANGES.length = 0;
         arr.forEach(function(x){ CHANGES.push(x); });
       }, function(e){ softErr('سحب ضبط التغيير', e, 'تعذّر سحب سجل طلبات التغيير'); }, {});
@@ -979,8 +985,8 @@ var FB = {
       FB.feed('ncr', function(){ return office; }, function(){ return DB.col('ncr').limit(1000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         var arr = [];
-        sn.forEach(function(d){ arr.push(d.data()); });
-        arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
+        sn.forEach(function(d){ arr.push(recOf(d)); });
+        recPend('ncr', arr); arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
         NCRS.length = 0;
         arr.forEach(function(x){ NCRS.push(x); });
       }, function(e){ softErr('سحب عدم المطابقة', e, 'تعذّر سحب سجل عدم المطابقة'); }, {});
@@ -988,8 +994,8 @@ var FB = {
       FB.feed('ipc', function(){ return true; }, function(){ return DB.col('ipc').limit(1000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         var arr = [];
-        sn.forEach(function(d){ arr.push(d.data()); });
-        arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
+        sn.forEach(function(d){ arr.push(recOf(d)); });
+        recPend('ipc', arr); arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
         IPCS.length = 0;
         arr.forEach(function(x){ IPCS.push(x); });
       }, function(e){ softErr('سحب المستخلصات', e, 'تعذّر سحب سجل المستخلصات'); }, {});
@@ -997,8 +1003,8 @@ var FB = {
       FB.feed('hse', function(){ return true; }, function(){ return DB.col('hse').limit(1000); }, function(sn, full){
         FB.readCount = (FB.readCount || 0) + sn.size;
         var arr = [];
-        sn.forEach(function(d){ arr.push(d.data()); });
-        arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
+        sn.forEach(function(d){ arr.push(recOf(d)); });
+        recPend('hse', arr); arr.sort(function(a,b){ return (b.at || 0) - (a.at || 0); });
         HSE.incidents.length = 0;
         HSE.lost = 0;
         arr.forEach(function(x){ HSE.incidents.push(x); HSE.lost += cfgN(x.lost); });

@@ -146,7 +146,7 @@ PAGE.plan = { m:'التخطيط', t:'التخطيط والمخاطر',
                 if (+c.dCost)  q.push(nm(c.dCost) + ' ' + t('ريال'));
                 if (+c.dDays)  q.push(nm(c.dDays) + ' ' + t('يوم'));
                 if (+c.dScope) q.push(nm(c.dScope) + ' ' + t('نقطة'));
-                return ['<span class="num">CR-' + nm(i+1) + '</span>', esc(c.kind),
+                return ['<span class="num">' + esc(c.no || '') + '</span>', esc(c.kind),
                         esc(t(c.imp)) + (q.length ? '<br><span class="num hint" style="margin:0">' + esc(q.join(' · ')) + '</span>' : '')
                         + (c.applied ? '<br>' + pill('طُبِّق على خط الأساس', 'ok') : ''),
                         '<span class="hint" style="margin:0">' + esc(c.why.slice(0,60)) + '</span>',

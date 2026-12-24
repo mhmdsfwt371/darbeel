@@ -4,7 +4,7 @@ function hseDel(i){
   if (!x) return;
   HSE.incidents.splice(i, 1);
   hseRecount();
-  CORE.dirty('hse', 'INC-' + (HSE.incidents.length - i + 1), null);
+  CORE.dirty('hse', x.rid, null);
   logEvent('حذف حادث — ' + x.kind + ' \u00b7 ' + (x.site || ''));
   toast(t('حُذف الحادث'));
   render(1);
@@ -17,9 +17,9 @@ function ncrAdd(){
   var sev  = (document.getElementById('ncrSev') || {}).value || '';
   var why  = (document.getElementById('ncrWhy') || {}).value || '';
   if (!why.trim()){ toast(t('اكتب الوصف')); return; }
-  NCRS.push({ site:site, cat:cat, sev:sev, why:why, st:'مفتوح',
-              by:STATE.meta.name || '', at:Date.now() });
-  CORE.dirty('ncr', 'NCR-' + NCRS.length, NCRS[NCRS.length-1]);
+  NCRS.unshift(recNew('NCR-', NCRS, { site:site, cat:cat, sev:sev, why:why, st:'مفتوح',
+              by:STATE.meta.name || '', at:Date.now() }));
+  CORE.dirty('ncr', NCRS[0].rid, NCRS[0]);
   logEvent('بلاغ عدم مطابقة — ' + cat + (site ? ' · ' + site : ''), site);
   toast(t('فُتح البلاغ'));
   render(1);
@@ -30,20 +30,22 @@ function ncrClose(i){
   var x = NCRS[i];
   if (!x) return;
   x.st = 'مغلق'; x.closeBy = STATE.meta.name || ''; x.closeAt = Date.now();
-  CORE.dirty('ncr', 'NCR-' + (i+1), x);
+  CORE.dirty('ncr', x.rid, x);
   logEvent('إغلاق بلاغ — ' + x.cat);
   toast(t('أُغلق'));
   render(1);
 }
 
 function ipcAdd(){
+  if (!may('money')){ toast(t('المشتريات للمهندس وحده')); return; }
   var per = (document.getElementById('ipcPer') || {}).value || ('الفترة ' + (IPCS.length + 1));
   var amt = cfgN((document.getElementById('ipcAmt') || {}).value);
   var ret = cfgN((document.getElementById('ipcRet') || {}).value);
   if (amt <= 0){ toast(t('المبلغ صفر أو سالب')); return; }
-  IPCS.push({ period:per, amt:amt, retPct:ret, st:'مقدَّم',
-              by:STATE.meta.name || '', at:Date.now() });
-  CORE.dirty('ipc', 'IPC-' + IPCS.length, IPCS[IPCS.length-1]);
+  if (ret < 0 || ret > 20){ toast(t('نسبة خارج المدى')); return; }
+  IPCS.unshift(recNew('IPC-', IPCS, { period:per, amt:amt, retPct:ret, st:'مقدَّم',
+              by:STATE.meta.name || '', at:Date.now() }));
+  CORE.dirty('ipc', IPCS[0].rid, IPCS[0]);
   logEvent('مستخلص — ' + per + ' · ' + nm(amt));
   toast(t('قُدّم المستخلص'));
   render(1);
@@ -52,8 +54,10 @@ function ipcAdd(){
 function ipcStep(i, st){
   var x = IPCS[i];
   if (!x) return;
+  if (!may('approve')){ toast(t('الاعتماد للمهندس وحده')); return; }
+  if (x.st !== { 'معتمد':'مقدَّم', 'مصروف':'معتمد' }[st]){ toast(t('قُرِّر من قبل')); return; }
   x.st = st; x.stBy = STATE.meta.name || ''; x.stAt = Date.now();
-  CORE.dirty('ipc', 'IPC-' + (i+1), x);
+  CORE.dirty('ipc', x.rid, x);
   logEvent('مستخلص ' + st + ' — ' + x.period);
   toast(t(st));
   render(1);
