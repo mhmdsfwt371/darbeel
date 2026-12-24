@@ -172,7 +172,7 @@ function siteEditHtml(x){
           + '<p class="hint" style="margin:0 0 8px">' + esc(t('يُضاف الدور والبوابة إلى اسم النقطة فيظهران في الخريطة والقوائم.')) + '</p>'
         : '')
 
-    + fld('نقطة الاتصال (الشبكة)', '<input id="seNet" dir="ltr" inputmode="decimal" placeholder="172.16.230" value="' + esc(siteNetBase(x)) + '">')
+    + fld('نقطة الاتصال (الشبكة)', '<input id="seNet" dir="ltr" inputmode="decimal" placeholder="10.20.30" value="' + esc(siteNetBase(x)) + '">')
     + '<div class="grid cols-3">'
     + fld('عنوان الراوتر', '<input id="seIpRtr" dir="ltr" inputmode="decimal" placeholder="' + esc(siteNetBase(x) ? siteNetBase(x) + '.1' : '') + '" value="' + esc(x.ipRtr || '') + '">')
     + fld('عنوان القارئ', '<input id="seIpRdr" dir="ltr" inputmode="decimal" placeholder="' + esc(siteNetBase(x) ? siteNetBase(x) + '.2' : '') + '" value="' + esc(x.ipRdr || '') + '">')

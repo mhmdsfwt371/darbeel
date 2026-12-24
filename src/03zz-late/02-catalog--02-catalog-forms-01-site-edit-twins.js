@@ -89,9 +89,9 @@ function siteEditSave(id){
 
   var ipOk = function(v){ return !v || /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(v) && v.split('.').every(function(q){ return +q <= 255; }); };
   var net = g('seNet').replace(/\/\d+$/, '').replace(/\.0$/, '').replace(/\.+$/, '');
-  if (net && !(/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(net) && net.split('.').every(function(q){ return +q <= 255; }))){ toast(t('الشبكة بصيغة 172.16.230 — ثلاثة أجزاء')); return false; }
+  if (net && !(/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(net) && net.split('.').every(function(q){ return +q <= 255; }))){ toast(t('الشبكة بصيغة 10.20.30 — ثلاثة أجزاء')); return false; }
   var ips = { ipRtr:g('seIpRtr'), ipRdr:g('seIpRdr'), ipCam:g('seIpCam'), ipGw:document.getElementById('seIpGw') ? g('seIpGw') : null };
-  if (!ipOk(ips.ipRtr) || !ipOk(ips.ipRdr) || !ipOk(ips.ipCam) || (ips.ipGw !== null && !ipOk(ips.ipGw))){ toast(t('عنوان بصيغةٍ غير صحيحة — مثال 172.16.230.2')); return false; }
+  if (!ipOk(ips.ipRtr) || !ipOk(ips.ipRdr) || !ipOk(ips.ipCam) || (ips.ipGw !== null && !ipOk(ips.ipGw))){ toast(t('عنوان بصيغةٍ غير صحيحة — مثال 10.20.30.2')); return false; }
   var demoTo = null; if (document.getElementById('seDemo') && may('users') && (g('seDemo') === '1') !== !!x.pilot){ demoTo = g('seDemo') === '1'; patch.pilot = demoTo; }
 
   if (full && document.getElementById('seCamT') && PV.CAM_TYPES[g('seCamT')] && g('seCamT') !== x.type){
