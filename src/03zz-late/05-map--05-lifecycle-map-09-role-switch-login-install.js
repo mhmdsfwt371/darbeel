@@ -61,7 +61,7 @@ function quotaEstimate(){
 
 function swClear(){
   if (SW_STATE.reg && SW_STATE.reg.active) SW_STATE.reg.active.postMessage('clear');
-  if (typeof caches !== 'undefined') caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });
+  if (typeof caches !== 'undefined') caches.keys().then(function(ks){ ks.filter(ownCache).forEach(function(k){ caches.delete(k); }); });
   toast(t('أُفرغ الكاش'));
 }
 
