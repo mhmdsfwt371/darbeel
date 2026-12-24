@@ -95,6 +95,7 @@ function signOut(){
   }
   logEvent('تسجيل خروج — ' + (STATE.meta.name || ''));
   try { if (typeof liveStop === 'function') liveStop(); } catch (e){ LS_ERR = e; }
+  try { if (typeof prjResetProjectIndex === 'function') prjResetProjectIndex(); } catch (e){ LS_ERR = e; }
   try { if (FB && FB.auth && FB.auth.signOut) FB.auth.signOut(); } catch (e){ LS_ERR = e; }
 
   try { LSP.removeItem('drb14.session'); } catch (e){ LS_ERR = e; }
