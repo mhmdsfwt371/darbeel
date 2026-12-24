@@ -41,4 +41,6 @@ function prjAuto(r){
 }
 /* The stage a project is really in, from its records. */
 function prjStage(S, P){ P = P || PV.PRJ; if (P.closed) return 'done'; if (!S || !S.n) return 'plan'; if (S.hand >= S.n * .98) return 'eval'; if (S.ok >= S.n * .9) return 'hand'; if (S.ins) return 'exec'; return S.sv ? 'survey' : 'plan'; }
-function prjSum(){ var s = { n:0, sv:0, ins:0, ok:0, hand:0, at:Date.now() }; (STATE.sites || []).forEach(function(x){ var i = STATE.inss[x.id] || {}; s.n++; if (svDone(STATE.recs[x.id])) s.sv++; if (insDone(x.id)){ s.ins++; if (i.approved) s.ok++; if (i.hand) s.hand++; } }); return s; }
+/* What a target asks for, in words: a mirrored sign reads the wrong way round in Arabic. */
+function critOp(op){ return t(op === '>=' ? 'لا يقل عن' : 'لا يزيد على'); }
+function prjSum(){ var s = { n:0, sv:0, sa:0, ins:0, ok:0, hand:0, at:Date.now() }; (STATE.sites || []).forEach(function(x){ var i = STATE.inss[x.id] || {}; s.n++; if (svDone(STATE.recs[x.id])){ s.sv++; if (STATE.recs[x.id].review === 'approved') s.sa++; } if (insDone(x.id)){ s.ins++; if (i.approved) s.ok++; if (i.hand) s.hand++; } }); return s; }

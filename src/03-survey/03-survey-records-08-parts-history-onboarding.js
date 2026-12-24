@@ -4,6 +4,7 @@ var SOL_LINES = {}, SOL_Q = ''; PV.PAT_NAME = '';
 PV.MYPOS = null; PV.POS_WATCH = 0;
 
 function posWatch(){
+  if (!PV.FB_CFG.apiKey) return;   /* the open demo asks for a location only when a button needs it */
   if (typeof navigator === 'undefined' || !navigator.geolocation) return;
   try{
     PV.POS_WATCH = navigator.geolocation.watchPosition(function(p){

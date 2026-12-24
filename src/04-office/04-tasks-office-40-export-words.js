@@ -32,7 +32,7 @@ function mfuSecs(){
 function mfuGen(R){
   if (!prjGen()) return R; var E = evData(), S = E.S, p = function(a){ return (S.n ? Math.floor(a / S.n * 100) : 0) + '٪'; };
   R.hijri = t(PV.PRJ.name); R.kpis = [R.kpis[0], R.kpis[1], ['التركيب', p(S.ins), S.ins + ' من ' + S.n, null], ['التسليم', p(S.hand), S.hand + ' من ' + S.n, null]].concat(R.kpis.slice(4).filter(function(k){ return !/شركات|طلبات/.test(k[0]); })).concat(E.ok != null ? [['بلا أعطال بعد التسليم', evN(E.ok, 1) + '٪', '', null]] : []);
-  R.stages = E.st.map(function(x){ return [t(x.n), x.ps || '', x.pe || '', x.as || '', x.ae || '', (x.tot ? Math.floor(x.got / x.tot * 100) : 0) + '٪', x.v == null ? '' : x.v]; }); R.crit = E.crit.map(function(x){ return [t(x.c.n), evU(x.c, x.v), (x.c.op === '>=' ? '≥ ' : '≤ ') + evU(x.c, x.c.v), t(x.ok ? 'تحقق' : 'لم يتحقق')]; });
+  R.stages = E.st.map(function(x){ return [t(x.n), x.ps || '', x.pe || '', x.as || '', x.ae || '', (x.tot ? Math.floor(x.got / x.tot * 100) : 0) + '٪', x.v == null ? '' : x.v]; }); R.crit = E.crit.map(function(x){ return [t(x.c.n), evU(x.c, x.v), critOp(x.c.op) + ' ' + evU(x.c, x.c.v), t(x.ok ? 'تحقق' : 'لم يتحقق')]; });
   R.weeks = (R.weeks || []).map(function(w){ return [w[0], w[1], (+w[2] || 0) + (+w[3] || 0), w[4]]; }); return R;
 }
 function mfuGenSlides(S, R){
