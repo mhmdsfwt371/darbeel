@@ -52,11 +52,12 @@ function softErr(where, e, tell){
 function syncBadge(){
   var el = document.getElementById('syncMeta');
   if (!el) return;
-  var n = CORE.pending();
+  var n = CORE.waiting();
 
   var mb = document.getElementById('syncMN'); if (mb){ if (n){ mb.textContent = nm(n); mb.hidden = false; } else { mb.textContent = ''; mb.hidden = true; } }
   try { idbBannerUpdate(); } catch (e){ LS_ERR = e; }
   var bn = document.getElementById('idbBannerN'); if (bn) bn.textContent = n ? '(' + nm(n) + ' ' + t('بانتظار الرفع') + ')' : '';
+  var pn = document.querySelector('.hm-bar [data-pushnow]'); if (pn){ if (n > 1) pn.textContent = nm(n) + ' ' + t('بانتظار الرفع'); else pn.parentNode.removeChild(pn); }   /* the home line follows the same count */
   var on = STATE.meta.online;
 
   var ts = '\u2014';

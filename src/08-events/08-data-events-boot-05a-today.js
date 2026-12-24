@@ -67,7 +67,7 @@ function hmRow(o){
 /* Works outdoors: crews and their supervisors. */
 function hmOut(){ return isFieldRole(ROLE) && rankOf(ROLE) < rankOf('dispatch') && effRole(ROLE) !== 'engineer'; }
 function hmBar(){
-  var on = STATE.meta.online !== false && (typeof navigator === 'undefined' || navigator.onLine !== false), q = (STATE.queue || []).filter(function(it){ return it && it.kind !== 'presence' && it.kind !== 'stats'; }).length + (typeof PHOTO_Q !== 'undefined' && PHOTO_Q ? PHOTO_Q.length : 0), h = '';
+  var on = STATE.meta.online !== false && (typeof navigator === 'undefined' || navigator.onLine !== false), q = CORE.waiting(), h = '';
   if (hmOut()){ var r = attToday();
     h += !r || !r.in ? btn('بدأت يومي', 'btn-secondary btn-sm', ' data-attin="1"') : r.out ? '<span class="pill">' + esc(t('أنهيت')) + ' <b class="num">' + esc(hm(r.out.at)) + '</b></span>' : btn(t('أنهيت يومي') + ' \u00b7 ' + hm(r.in.at), 'btn-quiet btn-sm', ' data-attout="1"'); }
   if (!on) h += '<span class="pill wrn">' + esc(t('بلا شبكة')) + (q ? ' \u00b7 ' + nm(q) + ' ' + esc(t('محفوظة على جهازك')) : '') + '</span>';

@@ -1,5 +1,7 @@
 import { readdirSync, statSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
+import { createHash } from 'crypto';
+function walk(d){ return readdirSync(d).sort().flatMap(f => { const p = join(d, f).split('\\').join('/'); return statSync(p).isDirectory() ? walk(p) : [p]; }); }
 export function srcFiles(root = 'src'){
   const out = [];
   (function walk(d){ for (const f of readdirSync(d).sort()){ const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(html|js)$/.test(f)) out.push(relative(root, p).split('\\').join('/')); } })(root);
@@ -35,9 +37,15 @@ export async function buildParts(root = 'src', opt = {}){
   let coreJs = stripJs(core), chunkJs = stripJs(chunk) + CHUNK_TRAILER;
   const full = head + coreJs + '\n' + chunkJs + tail;
   if (opt.ship){ coreJs = await minJs(regAsJsonParse(coreJs)); chunkJs = (await minJs(chunkJs)) + '\n'; }
-  const tag = '</script>\n<script defer src="' + CHUNK_FILE + '?v=' + ver.replace(/^V/, '') + '"></script>';
+  /* The second file and the offline copy are named by their content, so a returning visitor always gets the pair that belongs together. */
+  const hash = (...a) => { const h = createHash('sha256'); a.forEach(x => h.update(x)); return h.digest('hex').slice(0, 8); };
+  const ref = CHUNK_FILE + '?v=' + ver.replace(/^V/, '') + '-' + hash(chunkJs);
+  const tag = '</script>\n<script defer src="' + ref + '"></script>';
   const index = head + coreJs + tag + tail.slice('</script>'.length);
-  return { index, chunk:chunkJs, full, ver };
+  const swSrc = readFileSync('sw.js', 'utf8').replace(/^const CACHE = '[^']*';$/m, "const CACHE = '';").replace(/'\.\/app-office\.js\?v=[^']*'/, "'./" + ref + "'");
+  const assets = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png'].concat(readdirSync('i18n').sort().map(f => 'i18n/' + f), walk('layers'), walk('maps'), walk('templates')).map(f => readFileSync(f));
+  const sw = swSrc.replace("const CACHE = '';", "const CACHE = 'darbeel-" + ver.toLowerCase() + '-' + hash(index, chunkJs, swSrc, ...assets) + "';");
+  return { index, chunk:chunkJs, full, ver, sw };
 }
 
 let _full = null;

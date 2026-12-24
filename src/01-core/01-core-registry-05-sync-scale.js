@@ -342,7 +342,9 @@ var CORE = {
     });
   },
 
-  pending: function(){ return STATE.queue.length; }
+  pending: function(){ return STATE.queue.length; },
+  /* What the person still has on this device: records and photos, never the app's own heartbeat. One count for every screen. */
+  waiting: function(){ return (STATE.queue || []).filter(function(it){ return it && it.kind !== 'presence' && it.kind !== 'stats'; }).length + (typeof PHOTO_Q !== 'undefined' && PHOTO_Q ? PHOTO_Q.length : 0); }
 };
 
 function pzInssRetry(){

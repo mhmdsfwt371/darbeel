@@ -3615,7 +3615,9 @@ var CORE = {
     });
   },
 
-  pending: function(){ return STATE.queue.length; }
+  pending: function(){ return STATE.queue.length; },
+  /* What the person still has on this device: records and photos, never the app's own heartbeat. One count for every screen. */
+  waiting: function(){ return (STATE.queue || []).filter(function(it){ return it && it.kind !== 'presence' && it.kind !== 'stats'; }).length + (typeof PHOTO_Q !== 'undefined' && PHOTO_Q ? PHOTO_Q.length : 0); }
 };
 
 function pzInssRetry(){
@@ -4731,11 +4733,12 @@ function softErr(where, e, tell){
 function syncBadge(){
   var el = document.getElementById('syncMeta');
   if (!el) return;
-  var n = CORE.pending();
+  var n = CORE.waiting();
 
   var mb = document.getElementById('syncMN'); if (mb){ if (n){ mb.textContent = nm(n); mb.hidden = false; } else { mb.textContent = ''; mb.hidden = true; } }
   try { idbBannerUpdate(); } catch (e){ LS_ERR = e; }
   var bn = document.getElementById('idbBannerN'); if (bn) bn.textContent = n ? '(' + nm(n) + ' ' + t('بانتظار الرفع') + ')' : '';
+  var pn = document.querySelector('.hm-bar [data-pushnow]'); if (pn){ if (n > 1) pn.textContent = nm(n) + ' ' + t('بانتظار الرفع'); else pn.parentNode.removeChild(pn); }   /* the home line follows the same count */
   var on = STATE.meta.online;
 
   var ts = '\u2014';
@@ -25724,7 +25727,7 @@ function hmRow(o){
 /* Works outdoors: crews and their supervisors. */
 function hmOut(){ return isFieldRole(ROLE) && rankOf(ROLE) < rankOf('dispatch') && effRole(ROLE) !== 'engineer'; }
 function hmBar(){
-  var on = STATE.meta.online !== false && (typeof navigator === 'undefined' || navigator.onLine !== false), q = (STATE.queue || []).filter(function(it){ return it && it.kind !== 'presence' && it.kind !== 'stats'; }).length + (typeof PHOTO_Q !== 'undefined' && PHOTO_Q ? PHOTO_Q.length : 0), h = '';
+  var on = STATE.meta.online !== false && (typeof navigator === 'undefined' || navigator.onLine !== false), q = CORE.waiting(), h = '';
   if (hmOut()){ var r = attToday();
     h += !r || !r.in ? btn('بدأت يومي', 'btn-secondary btn-sm', ' data-attin="1"') : r.out ? '<span class="pill">' + esc(t('أنهيت')) + ' <b class="num">' + esc(hm(r.out.at)) + '</b></span>' : btn(t('أنهيت يومي') + ' \u00b7 ' + hm(r.in.at), 'btn-quiet btn-sm', ' data-attout="1"'); }
   if (!on) h += '<span class="pill wrn">' + esc(t('بلا شبكة')) + (q ? ' \u00b7 ' + nm(q) + ' ' + esc(t('محفوظة على جهازك')) : '') + '</span>';
@@ -29957,6 +29960,6 @@ iotDashHtml.board = function(rows, camps, F){
     + '<p class="hint" style="margin:10px 0 0;font-size:12px">' + esc(t('اضغط أي مربع يفتح قايمته')) + ' \u00b7 ' + nm(ms) + ' ' + esc(t('مللي ثانية')) + '</p>';
 };
 </script>
-<script defer src="app-office.js?v=1.0"></script>
+<script defer src="app-office.js?v=1.0-cbf9be36"></script>
 </body>
 </html>
