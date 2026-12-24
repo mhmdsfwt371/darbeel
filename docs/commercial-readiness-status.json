@@ -164,5 +164,52 @@
     "syntax": "PASS",
     "external_host_guard": "PASS",
     "actual_emulator_execution": "BLOCKED"
+  },
+  "latest_main_observation": {
+    "source_commit": "a13b15f47f646f2eb18f75b23fd39a99db397fdb",
+    "source_blob_sha": {
+      "firestore.rules": "e7506e04451b648e9a60b050041996d5e962bce7",
+      "src/04-office/04-tasks-office-38-projects.js": "6b7da0946125df856f6fd6238cdac349db295de9",
+      "src/01-core/01-core-registry-01b-project.js": "9548c0b997dd819cd6fa6baf4f7f0bec2b25db46"
+    },
+    "static_results": [
+      {
+        "id": "PROJECT_METADATA_OPEN",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      },
+      {
+        "id": "EMPTY_TEAM_BYPASS",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      },
+      {
+        "id": "RANK_BYPASS",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      },
+      {
+        "id": "UNFILTERED_PROJECT_QUERY",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      },
+      {
+        "id": "LOCAL_EMPTY_TEAM_BYPASS",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      },
+      {
+        "id": "LEGACY_MAIN_GLOBAL_PATH",
+        "status": "FAIL",
+        "category": "static",
+        "reason": "Known legacy pattern present"
+      }
+    ],
+    "note": "Main advanced independently while the gate branch was prepared. This latest pinned source re-scan still detects all six failures; no emulator/build, clean checkout, merge, deployment or production readiness has been verified."
   }
 }
