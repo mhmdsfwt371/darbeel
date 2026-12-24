@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "status": "candidate_emulator_tests_pass_not_release_ready",
+  "production_release_ready": false,
+  "source_scope": "Isolated local synthetic Firestore emulator only; no production Firebase connection or real data",
+  "canonical_rules_context": {
+    "reviewed_main": "08cf780084d28a68d32df55c4e2d9ce0cf57e14b",
+    "later_main_observation": "a13b15f47f646f2eb18f75b23fd39a99db397fdb",
+    "baseline_blob_sha": "e7506e04451b648e9a60b050041996d5e962bce7",
+    "candidate_blob_sha": "dbcd00f58e145bad099cc62416ada0968b34bc9a",
+    "baseline_sha256": "2d7ba5eb1f14e382d8b8b656f1adf28054753abd5ad489004b5e4efebd1e953e",
+    "candidate_sha256": "7837ab5392ffc09d85a4d6bbe15f324a366a492ea4dbe433eb371c7a2b8a2222"
+  },
+  "runtime": {
+    "node": "24.24.0",
+    "java": "OpenJDK 21.0.13.1",
+    "firebase_cli": "15.40.0",
+    "firestore_emulator": "1.22.0",
+    "firebase_js": "13.0.0",
+    "rules_unit_testing": "6.0.0",
+    "project": "demo-darbeel-release-gate",
+    "bind": "127.0.0.1:8080",
+    "dependency_lock_sha256": "68fefe9861eb6c240e9d794f73e3cd577676de49a064287510d099a04cadfbd7",
+    "dependency_registry": "registry.npmjs.org"
+  },
+  "observed_runs": [
+    {
+      "log": "baseline-emulator-java21.log",
+      "sha256": "0bc410105642a839501dd002258f9d5a46af2056537cb148e1ae2039003ea299",
+      "results": {
+        "tests": 9,
+        "pass": 2,
+        "fail": 7
+      }
+    },
+    {
+      "log": "candidate-emulator.log",
+      "sha256": "10738522b8e5eb63ed74c7da51653df723d342fc06f22fbc0b6f789963b0c630",
+      "results": {
+        "tests": 9,
+        "pass": 7,
+        "fail": 2
+      }
+    },
+    {
+      "log": "candidate-membership-controls.log",
+      "sha256": "26e715cb32a9e07401a08b71bb3a03cf56d564a2a541816b8750ad4986f1734a",
+      "results": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0
+      }
+    },
+    {
+      "log": "candidate-role-legacy.log",
+      "sha256": "db6fb82307f89446c98db6e4b287854b858240aff630e5ffc8b89c1666b03821",
+      "results": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0
+      }
+    }
+  ],
+  "candidate_passed": [
+    "unauthenticated and inactive project metadata denied",
+    "member own project/record allowed",
+    "cross-tenant metadata/records denied",
+    "empty team denied",
+    "unfiltered list denied, UID-constrained list allowed",
+    "rank bypass denied",
+    "membership self-grant denied",
+    "role escalation denied",
+    "legacy global record denied to ordinary user",
+    "legitimate member manager metadata edit retained without membership edit",
+    "trusted active claim membership and creation only; inactive claim denied",
+    "self password flag edits and inactive tech signup retained",
+    "trusted claim role/perms/provision writes only",
+    "legacy migration user read-only and synthetic record unchanged; no write/delete"
+  ],
+  "remaining_release_blockers": [
+    "Owner-approved tenant and rights model; real server-managed custom claim provisioning/audit not implemented",
+    "Existing pending-invite activation must be replaced by authenticated server-managed onboarding",
+    "Client project listing still contains unfiltered query and local empty-team/rank/name fallback; update synchronously with rules",
+    "Per-user cache isolation/revocation/logout/account switch and offline reconnect unverified",
+    "Other top-level global collections including users/settings remain unreviewed; only the observed legacy recs collection is quarantined; dedicated/shared customer isolation not certified",
+    "Atomic same-batch creator and child-record creation, finance/approval/log/closed-project tests, canonical dependency build and mirror parity, full PWA device/workflow and approved exports remain unverified",
+    "No independent security/privacy/rights/customer acceptance or commercially authorized release"
+  ],
+  "reviewed": false,
+  "production_deployment": false,
+  "real_record_migration": false,
+  "real_record_deletion": false,
+  "warning": "19/19 synthetic rules fixture cases pass the isolated candidate only. This is not 100% product readiness or an approved commercial release; branch must not be merged/deployed alone."
+}
