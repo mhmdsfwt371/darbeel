@@ -326,8 +326,8 @@ function loginPaint(){
     + '<div class="box">'
     +   '<div class="lg"><div class="lgm"><img src="' + LOGO + '" alt="دربيل" width="380" height="133"></div><div>'
     +     '<h1>'+esc(t('دربيل'))+'</h1>'
-    +     '<div class="sub">'+esc(prjGen() ? t(PV.PRJ.name) : t('إدارة مشاريع إنترنت الأشياء من الخطة إلى التقييم'))+'</div></div></div>'
-    +   '<p class="cnt" id="lgCount">'+nm(0)+' / '+nm(siteStats().total)+' '+esc(t('نقطة'))+' · '+esc(t('قطاعات المشروع'))+'</p>'
+    +     '<div class="sub">'+esc(t('شوف مشروعك كله، من الخطة للتقييم'))+'</div></div></div>'
+    +   '<p class="cnt" id="lgCount">'+nm(0)+' / '+nm(siteStats().total)+' '+esc(t('نقطة'))+' · '+esc(prjGen() ? t(PV.PRJ.name) : t('قطاعات المشروع'))+'</p>'
     +   '<label for="lgU">'+esc(t('اسم المستخدم'))+'</label>'
     +   '<input id="lgU" dir="ltr" autocomplete="username" placeholder="admin">'
     +   '<label for="lgP">'+esc(t('كلمة المرور'))+'</label>'
@@ -425,7 +425,7 @@ function loginBg(){
       }
     }
     if (n !== lastN){ lastN = n; var c = document.getElementById('lgCount');
-      if (c) c.textContent = nm(n) + ' / ' + nm(TOT) + ' ' + t('نقطة') + ' \u00b7 ' + t('قطاعات المشروع'); }
+      if (c) c.textContent = nm(n) + ' / ' + nm(TOT) + ' ' + t('نقطة') + ' \u00b7 ' + (prjGen() ? t(PV.PRJ.name) : t('قطاعات المشروع')); }
   }
 
   build();
