@@ -36,11 +36,11 @@ let n=0,bad=0;const T=async(name,f)=>{n++;try{await f();console.log('ok '+n+' - 
  const c1='      FB.db   = window.firebase.firestore();';assert.equal(html.split(c1).length,2);
  html=html.replace(c1,c1+`\n      FB.auth.useEmulator('${AUTH}',{disableWarnings:true}); FB.db.settings({host:'127.0.0.1:8080',ssl:false,experimentalForceLongPolling:true});`);
  await adm(`${AUTH}/emulator/v1/projects/${P}/accounts`,{method:'DELETE'});await adm(`${FS}/emulator/v1/projects/${P}/databases/(default)/documents`,{method:'DELETE'});
- const ID={owner:await mk('owner',{project_admin:true}),admin:await mk('admin'),anna:await mk('anna'),bob:await mk('bob')};
+ const ID={owner:await mk('owner',{project_admin:true}),admin:await mk('admin'),anna:await mk('anna'),bob:await mk('bob'),tina:await mk('tina'),tom:await mk('tom')};
  const user=(k,role,org)=>put('users/'+ID[k],{name:k,user:k,role,org,active:true});
- await user('owner','admin','main');await user('admin','tech','org-x');await user('anna','engineer','org-a');await user('bob','engineer','org-b');
- for(const k in ID)await put('presence/'+ID[k],{uid:ID[k],name:k,org:{owner:'main',admin:'org-x',anna:'org-a',bob:'org-b'}[k],at:1});
- await put('settings/roles',{r:{}});await put('settings/perms',{m:{}});
+ await user('owner','admin','main');await user('admin','tech','org-x');await user('anna','engineer','org-a');await user('bob','engineer','org-b');await user('tina','c_field','org-a');await user('tom','tech','org-a');
+ for(const k in ID)await put('presence/'+ID[k],{uid:ID[k],name:k,org:{owner:'main',admin:'org-x',anna:'org-a',bob:'org-b',tina:'org-a',tom:'org-a'}[k],at:1});
+ await put('settings/roles',{r:{c_field:{n:'Field',base:'tech',rank:30,only:['map','sites']}}});await put('settings/perms',{m:{}});
  await put('projects/pa',{name:'Alpha',team:[ID.anna],closed:'',tpl:'blank',types:{},zones:[],items:[],_at:1});await put('projects/pb',{name:'Beta',team:[ID.bob],closed:'',tpl:'blank',types:{},zones:[],items:[],_at:1});
  await put('projects/pa/recs/secret-a',{note:'ALPHA-SECRET'});
  const pull=async w=>{await w.EV('prjPull(true)');return JSON.parse(w.EV('JSON.stringify(prjAll().map(function(p){return p.id}).sort())'))};
@@ -58,7 +58,7 @@ let n=0,bad=0;const T=async(name,f)=>{n++;try{await f();console.log('ok '+n+' - 
  });
  await T('a member sees only the project they belong to and only people of their organisation',async()=>{
   store.clear();idb=new IDBFactory();store.set('drb.owner',ID.anna);w=await open();await login(w,'anna');assert.deepEqual(await pull(w),['pa']);
-  await w.EV('presenceFetch(true)');assert.deepEqual(JSON.parse(w.EV('JSON.stringify(Object.keys(STATE.presence))')).filter(k=>k!==ID.anna),[]);assert.ok(w.EV('STATE.presence')[ID.anna]);
+  await w.EV('presenceFetch(true)');assert.deepEqual(JSON.parse(w.EV('JSON.stringify(Object.keys(STATE.presence))')).filter(k=>![ID.anna,ID.tina,ID.tom].includes(k)),[]);assert.ok(w.EV('STATE.presence')[ID.anna]);
   const other=await w.EV(`FB.db.collection('projects/pb/recs').get().then(function(){return 'read'},function(e){return e.code})`);assert.equal(other,'permission-denied');
  });
  await T('signing out clears the project copy from the device',async()=>{
@@ -81,6 +81,20 @@ let n=0,bad=0;const T=async(name,f)=>{n++;try{await f();console.log('ok '+n+' - 
   w=await open();assert.equal(w.EV('PV.PID'),'pa');await login(w,'anna');await pull(w);assert.ok(w.localStorage.getItem('drb.prj.pa'));
   await put('projects/pa',{name:'Alpha',team:['someone-else'],closed:'',_at:2});
   w.EV('prjPull(true)');await until(()=>!w.localStorage.getItem('drb.prj.pa'),8000,'copy removed');assert.ok(!JSON.stringify(Object.entries(w.localStorage)).includes('ALPHA'));keep(w);
+ });
+ await T('inside a project: a technician saves a visit, a colleague cannot change it, the engineer can, and it stays theirs',async()=>{
+  await put('projects/pa',{name:'Alpha',team:[ID.anna,ID.tina,ID.tom],closed:'',tpl:'blank',types:{},zones:[],items:[],_at:4});
+  const get=async()=>{const r=await adm(`${FS}/v1/projects/${P}/databases/(default)/documents/projects/pa/recs/v1`);return r.fields};
+  const save=async(u,note)=>{store.clear();idb=new IDBFactory();store.set('drb.owner',ID[u]);store.set('drb.pid','pa');store.set('drb.prj.pa','{"id":"pa","name":"Alpha","types":{},"zones":[],"items":[]}');w=await open();const s=await login(w,u);assert.equal(s.ok,true);assert.equal(w.EV('PV.PID'),'pa');
+   const v=await w.EV(`DB.col('recs').doc('v1').get().then(function(d){return JSON.stringify(d.exists?d.data():{id:'v1',review:'pending'})},function(e){return '{}'})`);
+   const r=await w.EV(`FB.push([{kind:'recs',id:'v1',v:Object.assign(${v},{note:${JSON.stringify(note)}})}]).then(function(){return 'saved'},function(e){return e.code})`);return r};
+  assert.equal(await save('tina','one'),'saved');let f=await get();assert.equal(f._own.stringValue,ID.tina);
+  w.EV('try{FB.pullStatic2()}catch(e){}');await until(()=>w.EV("ROLES.c_field&&ROLES.c_field.base"),8000,'custom role known inside the project');keep(w);
+  assert.equal(await save('tom','two'),'permission-denied');keep(w);
+  assert.equal(await save('anna','three'),'saved');keep(w);f=await get();assert.equal(f._own.stringValue,ID.tina);assert.equal(f._by.stringValue,ID.anna);
+  assert.equal(await save('tina','four'),'saved');f=await get();assert.equal(f.note.stringValue,'four');
+  await put('projects/pa/settings/perms',{m:{recs:{c_field:{w:false}}}});
+  assert.equal(await w.EV(`FB.push([{kind:'recs',id:'v1',v:{note:'five'}}]).then(function(){return 'saved'},function(e){return e.code})`),'permission-denied');keep(w);
  });
  await T('offline: a failed list neither wipes the device nor shows another customer',async()=>{
   await put('projects/pa',{name:'Alpha',team:[ID.anna],closed:'',tpl:'blank',types:{},zones:[],items:[],_at:3});

@@ -27,7 +27,7 @@ Tested with Node 22.24, Java 21, firebase-tools 14.27.0, @firebase/rules-unit-te
 
     OLD=<previous public copy> NEW=<this folder> node --test tests/update-rollback.test.cjs
 
-Results: 33/33, 7/7, 24/24, 1/1. The same 33 tests on the rules of `6cdcc88` give 26 passes and 7 failures. The app test loads the built page and its own cloud library in a simulated browser, not in a real one.
+Results at 98aa0ce: 33/33, 7/7, 24/24, 1/1. The same 33 tests on the rules of `6cdcc88` give 26 passes and 7 failures. The app test loads the built page and its own cloud library in a simulated browser, not in a real one.
 
 ## Before a real cloud is connected
 

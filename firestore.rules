@@ -37,6 +37,16 @@ service cloud.firestore {
            : r == 'viewer' ? 10 : 30;
     }
     function myRank() { return knownRole(docRole()) ? rnk(role()) : customRole(docRole()).get('rank', rnk(role())); }
+    function leadOf() {
+      let me = uDoc(); let k = me.get('role', 'tech'); let n = request.resource.data; let o = resource.data; let rk = effRank(k);
+      return (k in ['engineer', 'admin'] || customRole(k).get('base', '') in ['engineer', 'admin'])
+        && me.get('org', '') != '' && o.get('org', '') == me.org
+        && n.diff(o).affectedKeys().hasOnly(['role', 'active', 'name', 'job', 'sup', 'dept', 'phone', 'jobLog', '_at', '_by'])
+        && effRank(o.get('role', 'tech')) < rk && effRank(n.get('role', 'tech')) <= rk;
+    }
+    // The rank that counts when roles are handed out: a custom role never counts below the role it is built on, and an unknown one is refused.
+    function effRank(r) { return knownRole(r) ? rnk(r) : effCustom(customRole(r)); }
+    function effCustom(c) { return !knownRole(c.get('base', '')) ? 999 : (c.get('rank', 0) > rnk(c.base) ? c.rank : rnk(c.base)); }
     function pmPath(){ return /databases/$(db)/documents/settings/perms; }
     function pmCell(col){
       return exists(pmPath()) ? get(pmPath()).data.get('m', {}).get(col, {}).get(docRole(), {}) : {};
@@ -99,6 +109,9 @@ service cloud.firestore {
             && request.resource.data.get('active', true) == false
             && !('org' in request.resource.data));
       allow delete: if trustedProjectAdmin() && request.auth.uid != uid;
+      // An engineer or an admin looks after the people below them in the same organisation: never themselves,
+      // never someone at their own level or above, never a role above their own, and never another organisation.
+      allow update: if act() && request.auth.uid != uid && leadOf();
     }
     // Quarantine the observed legacy global record collection. Trusted migration
     // operator may inspect read-only; no client writes or deletes. Migration is NOT done.
@@ -218,33 +231,211 @@ service cloud.firestore {
     }
     match /misc/{id} { allow read, write: if false; }
     // Other projects: every record lives under its own project, and only its people reach it.
+    // One request may evaluate 1,000 expressions, so each function below reads the account, role and table once and passes them on.
     function prjTeam(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('team', []); }
     // After the write: a project and its first records are created in one batch.
     function prjAfter(pid) { return getAfter(/databases/$(db)/documents/projects/$(pid)).data; }
     // Explicit membership or a server-issued project admin claim. No rank, name or empty-team shortcut.
-    function inPrj(pid)   { return act() && (trustedProjectAdmin() || request.auth.uid in prjTeam(pid)); }
-    function inPrjNew(pid){ return act() && (trustedProjectAdmin() || request.auth.uid in prjAfter(pid).get('team', [])); }
-    function pMgr()       { return role() in ['engineer', 'admin']; }
-    function pCanW()      { return pMgr() || role() in ['supervisor', 'buyer', 'store', 'acct'] || field(); }
-    function prjMoney(c)  { return c in ['purchases', 'ipc', 'accounts', 'bonus']; }
-    function prjLog(c)    { return c in ['events', 'hbev']; }
-    function prjPlan(c)   { return c in ['settings', 'baseline', 'newsites', 'sites', 'changes', 'teams', 'risks']; }
+    function inPrj(pid)   { return act() && (request.auth.token.get('project_admin', false) == true || request.auth.uid in prjTeam(pid)); }
+    function pBoss()      { return request.auth.token.get('project_admin', false) == true; }
     function prjOpen(pid) { return get(/databases/$(db)/documents/projects/$(pid)).data.get('closed', '') == ''; }
-    function prjOpenNew(pid) { return prjAfter(pid).get('closed', '') == ''; }
+    function canAdd(pid)  { return act() && (pBoss() || request.auth.uid in prjAfter(pid).get('team', [])) && prjAfter(pid).get('closed', '') == ''; }
+    function canEdit(pid) { return inPrj(pid) && prjOpen(pid); }
+
+    function myKey()   { return uDoc().get('role', 'tech'); }
+    // A custom role (settings/roles, written by the owner only) works as the role it is built on.
+    function baseOf(k) { return knownRole(k) ? k : customRole(k).get('base', 'none'); }
+    function MG(r)     { return r == 'engineer' || r == 'admin'; }
+    function FLD(r)    { return r in ['tech', 'cprep', 'casm', 'cins', 'helper', 'driver']; }
+    function WR(r)     { return r != 'viewer' && r != 'exec' && r != 'dispatch' && r != 'none'; }
+    // The project's own permission table: projects/{pid}/settings/perms = { m: { <collection>: { <role>: { r|w|a|d } } } }.
+    // An explicit true or false decides; anything missing falls back to the default written in the rule. It only works inside the
+    // project's team, and what is fixed below (logs, phones for the client, ownership, a closed project) stays fixed.
+    function cell(pid, c, k) {
+      let p = /databases/$(db)/documents/projects/$(pid)/settings/perms;
+      return exists(p) ? get(p).data.get('m', {}).get(c, {}).get(k, {}) : {};
+    }
+    function on(x, op, dflt) { return x.get(op, null) == null ? dflt : x[op] == true; }
+    function may(pid, c, op, k, dflt) { return on(cell(pid, c, k), op, dflt); }
+
+    // Who made the record: the owner stamp the app writes once, or the writer where there is none.
+    function madeByMe(o) { return o.get('_own', o.get('_by', '')) == request.auth.uid; }
+    function signedNew(n)    { return n.get('_by', '') == request.auth.uid && n.get('_own', request.auth.uid) == request.auth.uid; }
+    function signedEdit(n,o) { return n.get('_by', '') == request.auth.uid && n.get('_own', '') == o.get('_own', n.get('_own', '')); }
+    function toMe(o)         { return o.get('to', '') == uDoc().get('name', '-'); }
+    function myTask(pid, id) {
+      let t = /databases/$(db)/documents/projects/$(pid)/tasks/$(id);
+      return exists(t) && toMe(get(t).data);
+    }
+    function dropping(n, o)  { return n.get('deleted', false) == true && o.get('deleted', false) != true; }
+    // The client may leave a short verdict on a record that exists. Nothing else.
+    function brief(n, o) {
+      return n.diff(o).affectedKeys().hasOnly(['bst', 'brief', 'briefBy', 'briefAt', '_at', '_by']) && n.get('bst', '') in ['', 'تمام', 'تحد', 'ملاحظة'];
+    }
+    function answer(n, o) {
+      return o.get('review', '') == 'approved' && n.diff(o).affectedKeys().hasOnly(['minReview', 'minBy', 'minAt', 'minNote', '_at', '_by']) && n.get('minReview', '') in ['approved', 'returned'];
+    }
+
+    // Survey visits. A field role changes what it made or was sent to, until it is approved.
+    function recAdd(pid) {
+      let k = myKey(); let r = baseOf(k); let x = cell(pid, 'recs', k); let n = request.resource.data;
+      return on(x, 'w', WR(r)) && (!FLD(r) || signedNew(n)) && (n.get('review', '') != 'approved' || on(x, 'a', MG(r))) && (n.get('deleted', false) != true || on(x, 'd', MG(r)));
+    }
+    function recSet(pid, id) {
+      let k = myKey(); let r = baseOf(k); let x = cell(pid, 'recs', k); let n = request.resource.data; let o = resource.data;
+      return r == 'viewer' ? brief(n, o) || answer(n, o)
+        : on(x, 'w', WR(r))
+          && (!FLD(r) || (signedEdit(n, o) && o.get('review', '') != 'approved' && (madeByMe(o) || myTask(pid, 'TK-visit-' + id))))
+          && (n.get('review', '') != 'approved' || o.get('review', '') == 'approved' || on(x, 'a', MG(r)))
+          && (!dropping(n, o) || on(x, 'd', MG(r)));
+    }
+    // Installations. An approved solution may be carried along, never changed or set by who may not approve.
+    function insAdd(pid) {
+      let k = myKey(); let r = baseOf(k); let x = cell(pid, 'inss', k); let n = request.resource.data;
+      return on(x, 'w', WR(r)) && (!FLD(r) || signedNew(n)) && ((n.get('approved', false) != true && n.get('solution', {}).get('status', '') != 'معتمد') || on(x, 'a', MG(r))) && n.get('deleted', false) != true;
+    }
+    function insSet(pid, id) {
+      let k = myKey(); let r = baseOf(k); let x = cell(pid, 'inss', k); let n = request.resource.data; let o = resource.data;
+      return r == 'viewer' ? brief(n, o)
+        : on(x, 'w', WR(r))
+          && (!FLD(r) || (signedEdit(n, o) && o.get('approved', false) != true && (madeByMe(o) || myTask(pid, 'TK-install-' + id))))
+          && ((n.get('approved', false) != true && (n.get('solution', {}).get('status', '') != 'معتمد' || n.solution == o.get('solution', {}))) || on(x, 'a', MG(r)))
+          && (!dropping(n, o) || on(x, 'd', MG(r)));
+    }
+    // Everything else the field writes: its own only, or what is addressed to it.
+    function workAdd(pid, c) {
+      let k = myKey(); let r = baseOf(k); let n = request.resource.data;
+      return may(pid, c, 'w', k, WR(r)) && (!FLD(r) || signedNew(n)) && n.get('deleted', false) != true;
+    }
+    function workSet(pid, c) {
+      let k = myKey(); let r = baseOf(k); let x = cell(pid, c, k); let n = request.resource.data; let o = resource.data;
+      return r == 'viewer' ? c == 'dismantles' && brief(n, o)
+        : on(x, 'w', WR(r))
+          && (!FLD(r) || c in ['stats', 'hb'] || (signedEdit(n, o) && (
+               c in ['tasks', 'workreqs'] ? (toMe(o) || madeByMe(o)) && n.get('to', '') == o.get('to', '')
+               : c == 'maints' ? n.get('list', []).hasAll(o.get('list', []))
+               : madeByMe(o))))
+          && (!dropping(n, o) || on(x, 'd', MG(r)));
+    }
+    function dropOk(pid, c) { let k = myKey(); return may(pid, c, 'd', k, MG(baseOf(k))); }
+    // Registers a manager decides: anyone who works may open one, only the approval right moves it.
+    function regAdd(pid, c) { let k = myKey(); let r = baseOf(k); return may(pid, c, 'w', k, WR(r)) && (!FLD(r) || signedNew(request.resource.data)); }
+    function regSet(pid, c) { let k = myKey(); return may(pid, c, 'a', k, MG(baseOf(k))); }
+    // The plan: a manager changes it, a supervisor may add to it.
+    function planAdd(pid, c) { let k = myKey(); return may(pid, c, 'w', k, MG(baseOf(k)) || effRank(k) >= 70 && WR(baseOf(k))); }
+    function planSet(pid, c) { let k = myKey(); return may(pid, c, 'w', k, MG(baseOf(k))); }
+    function siteAdd(pid) {
+      let k = myKey(); let r = baseOf(k); let n = request.resource.data;
+      return MG(r) || (n.get('approved', false) != true && (r == 'viewer' ? n.get('origin', '') == 'authority' : r == 'dispatch' ? n.get('origin', '') == 'dispatch' : may(pid, 'newsites', 'w', k, WR(r))));
+    }
+    // Money. Approval is its own right, and a purchase above the project's limit (settings/points.budApp; zero means none) waits for it.
+    function underCap(pid, amt) {
+      let p = /databases/$(db)/documents/projects/$(pid)/settings/points;
+      let lim = exists(p) ? get(p).data.get('budApp', 0) : 0;
+      return lim == 0 || amt <= lim;
+    }
+    function moneySee(pid, c) { let k = myKey(); let r = baseOf(k); return may(pid, c, 'r', k, r in ['engineer', 'admin', 'exec', 'buyer', 'acct']); }
+    function moneyAdd(pid, c) {
+      let k = myKey(); let r = baseOf(k); let n = request.resource.data;
+      return MG(r) || (may(pid, c, 'w', k, r == 'buyer' || r == 'acct')
+        && (c == 'ipc' ? !(n.get('st', '') in ['معتمد', 'مصروف']) : c == 'purchases' ? n.get('st', '') != 'معتمد' || underCap(pid, n.get('amt', 0)) : true));
+    }
+    // Settings that carry phones, internal registers or server stamps have their own rule.
+    function setSee(pid, id) {
+      let k = myKey(); let r = baseOf(k);
+      return id in ['contacts', 'cotel'] ? WR(r) && may(pid, 'phones', 'r', k, true)
+        : id in ['pmo', 'risks', 'cost', 'expo', 'sysreport'] ? MG(r) || r == 'exec'
+        : id in ['extApi', 'integPub'] ? MG(r) : true;
+    }
+    function setPut(pid, id) {
+      let k = myKey(); let r = baseOf(k); let n = request.resource.data;
+      return id in ['bridge', 'sysreport', 'cost', 'roles'] ? false
+        : id == 'perms' ? r == 'admin'
+        : id == 'pulse' ? r != 'viewer' && r != 'exec'
+        : id == 'wtask' ? MG(r) || r == 'viewer'
+        : id in ['contacts', 'cotel'] ? may(pid, 'phones', 'w', k, MG(r))
+        : id in ['tafappr', 'camappr'] ? (MG(r) || (id == 'tafappr' ? r == 'dispatch' : k == 'c_mcam'))
+            && (resource == null ? n.keys() : n.diff(resource.data).affectedKeys()).hasOnly(['m', 'at', '_by', '_at', '_own'])
+        : may(pid, 'settings', 'w', k, MG(r));
+    }
+    function selfOrLead(o) { return o.get('uid', '') == request.auth.uid || effRank(myKey()) >= 70; }
+
     match /projects/{pid} {
-      allow read: if act() && (trustedProjectAdmin() || request.auth.uid in resource.data.get('team', []));
+      allow read: if act() && (pBoss() || request.auth.uid in resource.data.get('team', []));
       allow create: if trustedProjectAdmin() && pid != 'main'
                     && request.auth.uid in request.resource.data.get('team', []);
       allow update: if trustedProjectAdmin()
-                    || (pMgr() && inPrj(pid)
+                    || (inPrj(pid) && MG(baseOf(myKey()))
                         && request.resource.data.get('team', []) == resource.data.get('team', []));
       allow delete: if trustedProjectAdmin();
+
+      match /recs/{id} {
+        allow read: if inPrj(pid) && (pBoss() || may(pid, 'recs', 'r', myKey(), true));
+        allow create: if canAdd(pid) && (pBoss() || recAdd(pid));
+        allow update: if canEdit(pid) && (pBoss() || recSet(pid, id));
+        allow delete: if canEdit(pid) && (pBoss() || dropOk(pid, 'recs'));
+      }
+      match /inss/{id} {
+        allow read: if inPrj(pid) && (pBoss() || may(pid, 'inss', 'r', myKey(), true));
+        allow create: if canAdd(pid) && (pBoss() || insAdd(pid));
+        allow update: if canEdit(pid) && (pBoss() || insSet(pid, id));
+        allow delete: if canEdit(pid) && (pBoss() || dropOk(pid, 'inss'));
+      }
+      match /settings/{id} {
+        allow read: if inPrj(pid) && (pBoss() || setSee(pid, id));
+        allow create: if canAdd(pid) && (pBoss() || setPut(pid, id));
+        allow update: if canEdit(pid) && (pBoss() || setPut(pid, id));
+        allow delete: if canEdit(pid) && pBoss();
+      }
+      match /newsites/{id} {
+        allow read: if inPrj(pid) && (pBoss() || may(pid, 'newsites', 'r', myKey(), true));
+        allow create: if canAdd(pid) && (pBoss() || siteAdd(pid));
+        allow update: if canEdit(pid) && (pBoss() || planSet(pid, 'newsites'));
+        allow delete: if canEdit(pid) && (pBoss() || dropOk(pid, 'newsites'));
+      }
+      match /att/{id} {
+        allow read: if inPrj(pid) && (pBoss() || selfOrLead(resource.data));
+        allow create: if canAdd(pid) && request.resource.data.uid == request.auth.uid && id == request.auth.uid + '_' + request.resource.data.day;
+        allow update: if canEdit(pid) && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && request.resource.data.day == resource.data.day;
+        allow delete: if canEdit(pid) && (pBoss() || MG(baseOf(myKey())));
+      }
+      match /presence/{uid} { allow read, write: if false; }
+      match /bugs/{id} {
+        allow read: if inPrj(pid) && (pBoss() || resource.data.get('uid', '') == request.auth.uid || MG(baseOf(myKey())));
+        allow create: if canAdd(pid) && request.resource.data.get('uid', '') == request.auth.uid;
+        allow update: if canEdit(pid) && (pBoss() || MG(baseOf(myKey())));
+        allow delete: if false;
+      }
+      match /msgs/{id} {
+        allow read: if inPrj(pid) && (pBoss() || may(pid, 'msgs', 'r', myKey(), WR(baseOf(myKey()))));
+        allow create: if canAdd(pid) && (pBoss() || workAdd(pid, 'msgs'));
+        // A message is marked deleted, with who and when; its text never changes and nobody erases it.
+        allow update: if canEdit(pid) && (pBoss() || MG(baseOf(myKey()))) && request.resource.data.get('deleted', false) == true
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'delBy', 'delAt', '_by', '_at']);
+        allow delete: if false;
+      }
+      match /photoblobs/{id} {
+        allow get: if inPrj(pid) && (pBoss() || may(pid, 'photos', 'r', myKey(), true));
+        allow list: if false;
+        allow create: if canAdd(pid) && (pBoss() || workAdd(pid, 'photos'));
+        allow update: if canEdit(pid) && (pBoss() || workSet(pid, 'photos'));
+        allow delete: if false;
+      }
       match /{c}/{id} {
-        allow read: if inPrj(pid) && (!prjMoney(c) || pMgr() || role() in ['exec', 'buyer', 'acct']);
-        allow create: if inPrjNew(pid) && prjOpenNew(pid) && (prjLog(c) || (prjMoney(c) ? (pMgr() || role() in ['buyer', 'acct']) : prjPlan(c) ? (pMgr() || myRank() >= 70) : pCanW()));
-        allow update: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && (prjMoney(c) || prjPlan(c) ? pMgr() : pCanW());
-        // A closed project is a record: nothing in it is deleted until it is reopened.
-        allow delete: if inPrj(pid) && prjOpen(pid) && !prjLog(c) && pMgr();
+        function has(l)   { return c in l; }
+        // Accounts, invitations and connection secrets are never kept inside a project.
+        function other()  { return !(c in ['recs', 'inss', 'settings', 'newsites', 'att', 'presence', 'bugs', 'msgs', 'photoblobs', 'users', 'pending', 'pcode', 'provision', 'ghcfg', 'integ', 'misc']); }
+        function money()  { return c in ['purchases', 'ipc', 'accounts', 'bonus']; }
+        function logs()   { return c in ['events', 'hbev', 'steps']; }
+        function reg()    { return c in ['changes', 'ncr', 'coreqs', 'fixreqs']; }
+        function plan()   { return c in ['baseline', 'sites', 'teams', 'risks', 'colist']; }
+        function see()    { return money() ? moneySee(pid, c) : may(pid, c, 'r', myKey(), c != 'risks' || MG(baseOf(myKey())) || baseOf(myKey()) == 'exec'); }
+        allow read:   if other() && inPrj(pid) && (pBoss() || see());
+        allow create: if other() && canAdd(pid) && (pBoss() || (money() ? moneyAdd(pid, c) : reg() ? regAdd(pid, c) : plan() ? planAdd(pid, c) : workAdd(pid, c) || (c == 'events' && baseOf(myKey()) == 'dispatch')));
+        // Log lines are written once.
+        allow update: if other() && !logs() && canEdit(pid) && (pBoss() || (money() || plan() ? planSet(pid, c) : reg() ? regSet(pid, c) : workSet(pid, c)));
+        // A closed project is a record: nothing in it is deleted until it is reopened. Certificates, changes and the baseline are cancelled, not deleted.
+        allow delete: if other() && !logs() && canEdit(pid) && (pBoss() || (!has(['baseline', 'changes', 'ipc', 'accounts', 'sites', 'vehAsn']) && dropOk(pid, c)));
       }
     }
   }

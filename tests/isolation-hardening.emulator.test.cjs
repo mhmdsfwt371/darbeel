@@ -96,7 +96,7 @@ test('finance: field staff and viewers see nothing, buyers add, only a manager c
 });
 test('logs only grow: no edit or delete, even by a manager or the owner',async()=>{
  for(const c of ['events','hbev']){
-  await assertSucceeds(setDoc(d(as('a-tech'),'projects','pa',c,'n'),{v:1}));
+  await assertFails(setDoc(d(as('a-tech'),'projects','pa',c,'n0'),{v:1}));await assertSucceeds(setDoc(d(as('a-tech'),'projects','pa',c,'n'),{v:1,_by:'a-tech'}));
   for(const db of [as('a-tech'),as('a-eng'),owner()]){await assertFails(updateDoc(d(db,'projects','pa',c,'x'),{v:2}));await assertFails(deleteDoc(d(db,'projects','pa',c,'x')))}
   await assertFails(setDoc(d(as('b-eng'),'projects','pa',c,'n2'),{v:1}));
  }

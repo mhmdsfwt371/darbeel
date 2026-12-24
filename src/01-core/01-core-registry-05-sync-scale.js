@@ -500,6 +500,7 @@ var FB = {
     var vv = Object.assign({}, v);
     var roOnly = STATE.meta && (STATE.meta.role === 'viewer' || STATE.meta.role === 'exec');
     if (!roOnly && CORE.TOMB && CORE.TOMB[kind] && vv.deleted !== true) vv.deleted = false;
+    if (prjCloudOn() && vv._by && !vv._own && PV.PID !== 'main' && !/^(users|presence|projects)$/.test(kind)) vv._own = vv._by;   /* who made it: written once, the rules read it */
     if (kind === 'recs' && vv.deleted !== true && vv.quick && typeof recIsQuick === 'function' && !recIsQuick(v)) vv.quick = 0;
 
     if (kind === 'sites' && vv.iot && typeof vv.iot === 'object'){ vv.iotJ = JSON.stringify(vv.iot); delete vv.iot; }
@@ -646,16 +647,18 @@ var FB = {
     if (opt && opt.since) (STATE.meta.pullAt || (STATE.meta.pullAt = {}))['feed:' + col] = Date.now();
     return q().get().then(function(sn){ capSeen(sn, capOfQuery(q), 'تغذية ' + col); apply(sn, true); }).catch(err || function(){});
   },
+  /* Custom roles are defined once for everyone; every other setting belongs to its project. */
+  sref: function(n){ return (n === 'roles' && prjCloudOn() ? FB.db.collection('settings') : DB.col('settings')).doc(n); },
   sdoc: function(name, apply, err){
     FB.SDOCS[name] = { apply:apply, err:err }; (PV.FEED_AT = PV.FEED_AT || {}).settings = Date.now();
-    return DB.col('settings').doc(name).get().then(apply).catch(err || function(){});
+    return FB.sref(name).get().then(apply).catch(err || function(){});
   },
   refeed: function(cols){
     if (!FB.ready || !FB.db) return Promise.resolve(0);
     var now = Date.now(), FT = (PV.FEED_AT = PV.FEED_AT || {}), P = [];
     (cols || []).forEach(function(c){
       if (now - (FT[c] || 0) < 90000) return;
-      if (c === 'settings'){ FT.settings = now; Object.keys(FB.SDOCS).forEach(function(n){ var S = FB.SDOCS[n]; P.push(DB.col('settings').doc(n).get().then(S.apply).catch(S.err || function(){})); }); return; }
+      if (c === 'settings'){ FT.settings = now; Object.keys(FB.SDOCS).forEach(function(n){ var S = FB.SDOCS[n]; P.push(FB.sref(n).get().then(S.apply).catch(S.err || function(){})); }); return; }
       var F = FB.FEEDS[c]; if (!F || !F.gate()) return; FT[c] = now;
       var q = F.q(), full = true;
       if (F.opt.since){ var at = STATE.meta.pullAt || (STATE.meta.pullAt = {}); if (at['feed:' + c]){ q = q.where('_at', '>', at['feed:' + c] - 120000); full = false; } at['feed:' + c] = now; }
