@@ -243,7 +243,6 @@ PV.LOGIN_CSS = `
 #login .rem input{width:18px;height:18px;min-height:0;accent-color:#5B2A62;cursor:pointer;margin:0}
 #login .go{width:100%;background:#5B2A62;color:#fff;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
 #login .go:hover{background:#4A1D4F} #login .go:disabled{opacity:.6}
-#login .lg-as{margin:18px 0 0;padding:14px 0 0;border-top:1px solid #EDE6EE} #login .lg-as b{display:block;font-size:13px;color:#5E5163;margin:0 0 8px}
 #login .lg-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #login .lg-roles button{display:flex;align-items:center;gap:8px;text-align:start;background:#FBF9FB;border:1px solid #E0D5E3;border-radius:10px;padding:9px 11px;font:inherit;font-size:13.5px;color:#261A2B;cursor:pointer;min-height:44px;line-height:1.35}
 #login .lg-roles button:hover,#login .lg-roles button:focus-visible{border-color:#5B2A62;background:#F3EAF4;outline:none}
@@ -251,6 +250,7 @@ PV.LOGIN_CSS = `
 #login .langs{display:flex;gap:6px;justify-content:center;margin:16px 0 0}
 #login .langs button{background:transparent;border:1px solid #D8CDDB;color:#5E5163;border-radius:99px;padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;min-height:36px}
 #login .langs button.on{background:#F3EAF4;border-color:#5B2A62;color:#3C1741;font-weight:700}
+#login .lg-free{margin:8px 0 14px}#login .lg-more{border-top:1px solid #EDE6EE}#login .lg-more summary{cursor:pointer;padding:12px 2px;min-height:44px;font-size:14.5px;font-weight:600;color:#5B2A62}#login .lg-more[open]{padding-bottom:14px}#login .lg-ask{display:block;text-align:center;padding:14px 0 0;border-top:1px solid #EDE6EE;color:#5B2A62;font-size:14.5px;font-weight:600;min-height:44px}
 @media (max-width:420px){#login .box{padding:20px 16px}#login .lgm{width:84px}}
 `;
 
@@ -324,6 +324,7 @@ function bootAuto(){
 function loginPaint(){
   var el = document.getElementById('login');
   if (!el) return;
+  var demo = !PV.FB_CFG.apiKey && !!PV.DEMO_USERS;
   el.innerHTML =
       '<canvas id="loginCv" aria-hidden="true"></canvas><div class="veil"></div>'
     + '<div class="box">'
@@ -331,6 +332,9 @@ function loginPaint(){
     +     '<h1>'+esc(t('دربيل'))+'</h1>'
     +     '<div class="sub">'+esc(t('شوف مشروعك كله، من الخطة للتقييم'))+'</div></div></div>'
     +   '<p class="cnt" id="lgCount">'+nm(0)+' / '+nm(siteStats().total)+' '+esc(t('نقطة'))+' · '+esc(prjGen() ? t(PV.PRJ.name) : t('قطاعات المشروع'))+'</p>'
+    /* Demo: one button opens it. The other roles and the account form are one tap away. With a real cloud the form stands alone, as before. */
+    +   (demo ? '<button type="button" class="go" data-as="admin">'+esc(t('جرّب الآن'))+'</button><p class="note lg-free">'+esc(t('بدون تسجيل، والبيانات مخترعة'))+'</p>' : '')
+    +   (demo ? '<details class="lg-more"><summary>'+esc(t('ادخل بدور آخر'))+'</summary><div class="lg-roles" id="lgRoles">' + PV.DEMO_ENTRY.filter(function(e){ return e[0] !== 'admin' && (!prjGen() || !/^(dispatch|cameras)$/.test(e[0])); }).map(function(e){ return '<button type="button" data-as="' + e[0] + '"><span aria-hidden="true">' + e[2] + '</span>' + esc(t(e[1])) + '</button>'; }).join('') + '</div></details><details class="lg-more"'+(lgRemembered() ? ' open' : '')+'><summary>'+esc(t('عندي حساب'))+'</summary>' : '')
     +   '<label for="lgU">'+esc(t('اسم المستخدم'))+'</label>'
     +   '<input id="lgU" dir="ltr" autocomplete="username" placeholder="admin">'
     +   '<label for="lgP">'+esc(t('كلمة المرور'))+'</label>'
@@ -339,14 +343,13 @@ function loginPaint(){
     +     '<input type="checkbox" id="lgRem"' + (lgRemembered() ? ' checked' : '') + '>'
     +     '<span>' + esc(t('تذكّرني على هذا الجهاز')) + '</span></label>'
     +   '<button type="button" class="go" id="lgGo">'+esc(t('دخول'))+'</button>'
-
-    +   (PV.FB_CFG.apiKey || !PV.DEMO_USERS ? '' : '<div class="lg-as"><b>' + esc(t('أو ادخل مباشرة بدور')) + '</b><div class="lg-roles" id="lgRoles">' + PV.DEMO_ENTRY.filter(function(e){ return !prjGen() || !/^(dispatch|cameras)$/.test(e[0]); }).map(function(e){ return '<button type="button" data-as="' + e[0] + '"><span aria-hidden="true">' + e[2] + '</span>' + esc(t(e[1])) + '</button>'; }).join('') + '</div></div>')
+    +   (demo ? '</details><a class="lg-ask" href="https://safwat-solutions-studio.moistwasp1.chatgpt.site/?service=iot#contact" target="_blank" rel="noopener">'+esc(t('اطلب دربيل لمشروعك'))+'</a>' : '')
     +   '<div class="langs" id="lgLangs">'
     +     ['ar','en','ur'].map(function(l){
             return '<button type="button" data-l="'+l+'" class="'+(LANG===l?'on':'')+'">'+I18N[l].name+'</button>';
           }).join('')
     +   '</div>'
-    +   '<p class="note">'+esc(t('لا تسجيل ذاتي — الحسابات تُنشأ من المكتب'))+'</p>'
+    +   (demo ? '' : '<p class="note">'+esc(t('لا تسجيل ذاتي — الحسابات تُنشأ من المكتب'))+'</p>')
     +   '<p class="credit" style="margin:14px 0 0;font-size:12px;line-height:1.6;opacity:.65;text-align:center">' + creditHtml() + '</p>'
     + '</div>';
 
@@ -370,8 +373,8 @@ function loginPaint(){
     if (pEl) try { pEl.focus(); } catch (e){ LS_ERR = e; }
   }
   document.getElementById('lgGo').onclick = go;
-  var rl = document.getElementById('lgRoles');
-  if (rl) rl.onclick = function(e){ var b = e.target.closest('[data-as]'); if (!b) return; document.getElementById('lgU').value = b.getAttribute('data-as'); document.getElementById('lgP').value = PV.DEMO_PASS; go(); };
+  var rl = el.querySelector('.box');
+  if (demo) rl.onclick = function(e){ var b = e.target.closest('[data-as]'); if (!b) return; document.getElementById('lgU').value = b.getAttribute('data-as'); document.getElementById('lgP').value = PV.DEMO_PASS; go(); };
 
   document.getElementById('lgP').onkeydown = function(e){ if (e.key === 'Enter') go(); };
   document.getElementById('lgLangs').onclick = function(e){

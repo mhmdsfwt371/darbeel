@@ -8,7 +8,7 @@ const ORDER=process.env.ORDER?JSON.parse(fs.readFileSync(process.env.ORDER,'utf8
 test('order files',{timeout:110000},async t=>{
  const olds=[];let w,go='';const idb=new IDBFactory(),store=new Map();
  const start=async()=>{w=new JSDOM(html,{url:'http://127.0.0.1:5055/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(x){x.__DRB_DICT_SRC=fs.readFileSync(W+'/i18n/'+fs.readdirSync(W+'/i18n')[0],'utf8');x.indexedDB=idb;x.IDBKeyRange=IDBKeyRange;x.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});x.scrollTo=()=>{};store.forEach((v,k)=>x.localStorage.setItem(k,v))}}).window;
-  await until(()=>w.document.querySelector('#lgRoles button,.lg-roles button')||w.eval('ROLE!=="tech"'),'entry');const b=w.document.querySelector('#lgRoles button,.lg-roles button');if(b)b.click();await until(()=>w.eval('ROLE==="admin"&&(STATE.sites||[]).length>0'),'loaded');w.__go=p=>{go=p};w.eval('PV.PRJ_GO=function(p){__go(p)}')};
+  await until(()=>w.document.querySelector('#login [data-as]')||w.eval('ROLE!=="tech"'),'entry');const b=w.document.querySelector('#login [data-as]');if(b)b.click();await until(()=>w.eval('ROLE==="admin"&&(STATE.sites||[]).length>0'),'loaded');w.__go=p=>{go=p};w.eval('PV.PRJ_GO=function(p){__go(p)}')};
  const reload=async()=>{await wait(800);for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);store.set(k,w.localStorage.getItem(k))}olds.push(w);await start()};
  await start();
  const J=s=>JSON.parse(w.eval('JSON.stringify('+s+')')),count=()=>J('Object.keys(prjsMap()).length'),open=o=>w.ordOpen(typeof o==='string'?o:JSON.stringify(o)),q=s=>w.document.querySelector(s);

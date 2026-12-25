@@ -11,8 +11,8 @@ const J=s=>JSON.parse(w.eval('JSON.stringify('+s+')'));
 async function open(){
  const vc=new VirtualConsole();
  w=new JSDOM(html,{url:'http://127.0.0.1:5055/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(x){x.__DRB_DICT_SRC=DICT;x.indexedDB=idb;x.IDBKeyRange=IDBKeyRange;x.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});x.scrollTo=()=>{};x.confirm=()=>true;x.prompt=()=>'test';for(const[k,v]of store)x.localStorage.setItem(k,v)}}).window;
- await until(()=>w.document.querySelector('#lgRoles button,.lg-roles button')||w.eval('ROLE!=="tech"'),'demo entry');
- const b=w.document.querySelector('#lgRoles button,.lg-roles button');if(b)b.click();
+ await until(()=>w.document.querySelector('#login [data-as]')||w.eval('ROLE!=="tech"'),'demo entry');
+ const b=w.document.querySelector('#login [data-as]');if(b)b.click();
  await until(()=>w.eval('ROLE==="admin"&&IPCS.length>0&&CHANGES.length>0&&NCRS.length>0&&HSE.incidents.length>0'),'registers loaded');
 }
 async function reopen(){await wait(1500);for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);store.set(k,w.localStorage.getItem(k))}w.close();await open()}

@@ -727,6 +727,8 @@ body.nav-open .mapwrap{pointer-events:none}
 @keyframes drbSpin{to{transform:rotate(360deg)}}
 .ib-sync{margin-inline-start:10px;background:#fff;color:#B3261E;border:0;border-radius:99px;padding:6px 14px;font:inherit;font-weight:800;min-height:36px;cursor:pointer;vertical-align:middle}
 @media(max-width:560px){ .tb-sync-m{display:inline-flex} }
+#tbMore{display:none;margin-inline-start:6px;font-size:20px}
+@media(min-width:721px){#tbMore{display:inline-flex}.topbar:not(.tb-all) :is(.ver-tag:not(.upd),.tb-sync,.tb-x,.lang-pick,#themeTop,[data-tour],[data-bugopen]){display:none!important}}
 @media(max-width:560px){ .topbar-meta{display:none} .tb-btn{width:36px;height:36px} }
 
 .lg-sep{height:1px;background:#2A333C;margin:7px 0}
@@ -1422,6 +1424,7 @@ label.btn{justify-content:center;text-align:center}
               aria-label="بلّغ عن عطل" title="بلّغ عن عطل" data-i18n-aria="بلّغ عن عطل" data-i18n-title="بلّغ عن عطل">🛠</button>
       <button type="button" class="tb-btn" id="themeTop" aria-label="المظهر: داكن ← فاتح ← الشمس" title="المظهر: داكن ← فاتح ← الشمس" data-i18n-aria="المظهر: داكن ← فاتح ← الشمس" data-i18n-title="المظهر: داكن ← فاتح ← الشمس">☾</button>
       </div>
+      <button type="button" class="tb-btn" id="tbMore" aria-expanded="false" aria-label="المزيد" title="المزيد" data-i18n-aria="المزيد" data-i18n-title="المزيد">⋯</button>
     </header>
     <div class="mapwrap" id="mapWrap" hidden>
       <div id="mapBox"></div>

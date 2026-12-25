@@ -49,6 +49,11 @@ function softErr(where, e, tell){
   }
 }
 
+/* The desktop bar shows the page, the bell and one sync state. The dots bring back every other button. */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#tbMore'); if (!b) return;
+  var on = b.closest('.topbar').classList.toggle('tb-all'); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+});
 function syncBadge(){
   var el = document.getElementById('syncMeta');
   if (!el) return;
@@ -87,9 +92,9 @@ function syncBadge(){
               : ('\u2713 ' + esc(t('الكل وصل')))) + '</button> ')
     + (STATE.meta.dropped
         ? '<span class="pill off">' + esc(t('أُسقط من الطابور')) + '</span> ' : '')
-    + esc(t('آخر مزامنة')) + ' <span class="num">' + esc(ts) + '</span>'
+    + '<span class="tb-x">' + esc(t('آخر مزامنة')) + ' <span class="num">' + esc(ts) + '</span></span>'
 
-    + ' <span class="hint" style="margin:0" title="' + esc(t('السحب التالي — عند الصفر تُدفَع الطوابير وتُسحَب كل التغييرات وتُعاد الشاشة؛ وما بينهما يصل بالإنصات الحي')) + '">'
+    + ' <span class="hint tb-x" style="margin:0" title="' + esc(t('السحب التالي — عند الصفر تُدفَع الطوابير وتُسحَب كل التغييرات وتُعاد الشاشة؛ وما بينهما يصل بالإنصات الحي')) + '">'
     + esc(t('السحب التالي')) + ' <span class="num" id="syncCd" dir="ltr">' + syncCdTxt() + '</span>'
     + (typeof readSlowFactor === 'function' && readSlowFactor() > 1
         ? ' <span class="pill warn" title="' + esc(t('أُبطئ السحب الدوري لأن هذا الجهاز قرأ') + ' ' + nm(readBudget()) + ' ' + t('اليوم — والمزامنة الحيّة تُبقي التغييرات تصل في ثوانٍ')) + '">' + esc(t('مُبطَّأ')) + '</span>'
