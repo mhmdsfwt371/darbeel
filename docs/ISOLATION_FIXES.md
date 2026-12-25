@@ -27,7 +27,9 @@ Tested with Node 22.24, Java 21, firebase-tools 14.27.0, @firebase/rules-unit-te
 
     OLD=<previous public copy> NEW=<this folder> node --test tests/update-rollback.test.cjs
 
-Results at 98aa0ce: 33/33, 7/7, 24/24, 1/1. The same 33 tests on the rules of `6cdcc88` give 26 passes and 7 failures. The app test loads the built page and its own cloud library in a simulated browser, not in a real one.
+Since 25 December 2026 these run on GitHub at every push (`.github/workflows/tests.yml`): 42 of 42 access rule tests and 8 of 8 with the real app on an emulated cloud at d402f71. The three patterns the strict check still names are in the standalone demo; the server refuses each of them (tests: empty team, unfiltered listing, first project's records).
+
+Earlier results at 98aa0ce: 33/33, 7/7, 24/24, 1/1. The same 33 tests on the rules of `6cdcc88` give 26 passes and 7 failures. The app test loads the built page and its own cloud library in a simulated browser, not in a real one.
 
 ## Before a real cloud is connected
 
