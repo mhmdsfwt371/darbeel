@@ -35,7 +35,7 @@ Results at 98aa0ce: 33/33, 7/7, 24/24, 1/1. The same 33 tests on the rules of `6
 2. Fill `PV.FB_CFG`, name the cloud hosts in `PV.NET_ALLOW`, and add them to the page's `connect-src`. Without that the app blocks its own sign-in.
 3. Invitations: a server has to activate them. A new sign-up can only create an inactive `tech`.
 4. The old `recs` collection stays closed to everyone but the owner, so the first project's survey records need moving first.
-5. Build without `terser` installed. With it, `build.mjs` produces a different, smaller file and `--check` fails against the committed one.
+5. Build with the two development packages of `package.json` only. `terser` is not one of them: with it, `build.mjs` produces a different, smaller file and `--check` fails.
 
 ## Not covered
 
