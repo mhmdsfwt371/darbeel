@@ -151,6 +151,8 @@ function mapInit(){
   var fz = mapFlySoon.id ? siteFind(mapFlySoon.id) : null;
   MAP = L.map(el, { preferCanvas:true, zoomControl:false, attributionControl:true })
          .setView(fz && fz.lat ? [fz.lat, fz.lng] : PV.MAP_HOME, fz && fz.lat ? 18 : 13);
+  /* Open on the whole project: a fixed place and zoom cuts it on a phone, and is the wrong city for a new project. */
+  if (!(fz && fz.lat)){ try { var fp = (STATE.sites || []).filter(function(x){ return +x.lat && +x.lng; }).map(function(x){ return [+x.lat, +x.lng]; }); if (fp.length) MAP.fitBounds(fp, { paddingTopLeft:[24, 120], paddingBottomRight:[24, 110], maxZoom:17, animate:false }); } catch (eF){ LS_ERR = eF; } }
   try { MAP.whenReady(vitMapReady); } catch (e){ vitMapReady(); }
   L.control.zoom({ position:'topleft' }).addTo(MAP);
 
