@@ -51,6 +51,13 @@ function hoLocOf(x){
   return bits.join(' \u00b7 ') || '\u2014';
 }
 
+/* The warranty ends on the same day of the month, that many months later, or on the last day of a shorter month. */
+function hoEnd(h){ var a = new Date(h.at + 108e5), d = a.getUTCDate(), m = +(h.warranty || cfgGet('warranty') || 12); a.setUTCDate(1); a.setUTCMonth(a.getUTCMonth() + m); a.setUTCDate(Math.min(d, new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)).getUTCDate())); return new Date(+a - 108e5); }
+/* How many of these points really have it: the page says what is there, never a fixed "met". */
+function hoMet(L, f){ var n = L.filter(function(x){ return f(STATE.inss[x.id] || {}); }).length; return !L.length ? pill('لم يبدأ', '') : n === L.length ? pill('مستوفٍ', 'ok') : '<span class="pill warn">' + nm(n) + ' ' + esc(t('من')) + ' ' + nm(L.length) + '</span>'; }
+function hoPhotos(r){ var p = r.photos || []; return p.indexOf('before') > -1 && p.indexOf('after') > -1; }
+function hoSerials(r){ return Object.keys(r.parts || {}).every(function(c){ return !hasSerial(c) || !(cfgN(r.parts[c]) > 0) || !!(r.serials || {})[c]; }); }
+
 function hoItems(id){
   var r = STATE.inss[id] || {};
   return Object.keys(r.parts || {}).map(function(k){
@@ -62,7 +69,7 @@ function handDocSite(id){
   var s = siteFind(id), r = STATE.inss[id], h = handOf(id);
   if (!s || !r) return '';
   var T = hoTpl(s), IT = hoItems(id);
-  var end = h ? new Date(h.at + (h.warranty || cfgGet('warranty') || 12) * 30 * 86400000) : null;
+  var end = h ? hoEnd(h) : null;
   var hijri = function(ms){
     if (PV.PRJ.geo && PV.PRJ.geo !== 'SA') return fmtDate(ms);
     try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day:'numeric', month:'numeric', year:'numeric' }).format(new Date(ms)); }

@@ -210,12 +210,11 @@ PAGE.forms = { m:'الميدان', t:'النماذج الميدانية',
 
       + card('شروط التسليم',
           table(['الشرط','الحالة'], [
-            ['التركيب معتمد من المهندس', ready.length ? pill('مستوفٍ','ok') : pill('لم يبدأ','')],
-            ['الصور موثَّقة قبل وبعد', pill('مستوفٍ','ok')],
-            ['السيريات مسجّلة ومطابقة', pill('مستوفٍ','ok')],
-            ['لا بلاغ جوهريًّا مفتوحًا', ncrOpen.length ? pill('غير مستوفٍ','off') : pill('مستوفٍ','ok')],
-            ['العناوين مشتقّة ومختبرة', pill('يُفحَص بأداة الفحص','warn')]
-          ]))
+            ['التركيب معتمد من المهندس', hoMet(ready.concat(handedL), function(r){ return r.approved; })],
+            ['الصور موثَّقة قبل وبعد', hoMet(ready.concat(handedL), hoPhotos)],
+            ['السيريات مسجّلة ومطابقة', hoMet(ready.concat(handedL), hoSerials)],
+            ['لا بلاغ جوهريًّا مفتوحًا', ncrOpen.length ? pill('غير مستوفٍ','off') : pill('مستوفٍ','ok')]
+          ].concat(prjGen() ? [] : [['العناوين مشتقّة ومختبرة', pill('يُفحَص بأداة الفحص','warn')]])))
 
       + (may('approve')
         ? card('تسليم نقطة',
@@ -286,7 +285,7 @@ PAGE.forms = { m:'الميدان', t:'النماذج الميدانية',
             table(['النقطة','رقم المحضر','المستلِم','التاريخ','الضمان ينتهي'],
               capList(handedL, 200).map(function(x){
                 var h = handOf(x.id);
-                var end = new Date(h.at + (h.warranty || 12) * 30 * 86400000);
+                var end = hoEnd(h);
                 return [siteIdHtml(x),
                         '<span class="num">' + esc(h.no) + '</span>',
                         esc(h.to), '<span class="num">' + esc(fmtDate(h.at)) + '</span>',
