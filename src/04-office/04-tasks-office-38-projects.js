@@ -122,7 +122,7 @@ function prjCard(P){
   var S = P.id === PV.PID ? prjSum() : P.sum, st = S ? prjStage(S, P) : P.stage || 'plan', pc = S && S.n ? Math.floor(S.hand / S.n * 100) : null, left = P.end ? isoGap(dayKey(Date.now()), P.end) : null;
   return '<button type="button" class="pj-card' + (P.id === PV.PID ? ' cur' : '') + '" data-prjgo="' + esc(P.id) + '" style="--pj:' + esc(P.clr || '#0E7C66') + '"><i class="pj-ic">' + esc(P.ic || '\u{1F3DF}\uFE0F') + '</i><span class="hm-m"><b>' + esc(prjNm(P)) + '</b><small>' + [esc(t(prjTplName(P))), esc(geoName(P.geo || 'SA')), S && S.n ? esc(nPts(S.n)) : ''].filter(Boolean).join(' \u00b7 ') + '</small>' + prjPath(st, 1, S) + '</span><span class="pj-e">' + (P.id === PV.PID ? '<em>' + esc(t('مفتوح')) + '</em>' : '') + (pc != null ? '<b class="num">' + nm(pc) + pctS() + '</b><small>' + esc(t('سُلّم')) + '</small>' : '') + (st !== 'done' && left != null ? '<small class="' + (left < 0 ? 'bad' : '') + '">' + esc(left < 0 ? t('فات موعده') : (LANG === 'ar' ? t('باقي') + ' ' + hmDn(left) : hmDn(left) + ' ' + t('باقية على الموعد'))) + '</small>' : '') + '</span></button>';
 }
-function prjSheet(){ prjPull(); shBox('المشاريع', '<div id="prjList" class="pj-list">' + prjAll().map(prjCard).join('') + '</div>', (prjMay() ? btn('مشروع جديد', 'btn-primary', ' data-prj="new"') : '') + btn('إغلاق', 'btn-quiet', ' data-prj="close"')); }
+function prjSheet(){ prjPull(); shBox('المشاريع', '<div id="prjList" class="pj-list">' + prjAll().map(prjCard).join('') + '</div>', (prjMay() ? btn('مشروع جديد', 'btn-primary', ' data-prj="new"') : '') + ordButtons() + btn('إغلاق', 'btn-quiet', ' data-prj="close"')); }
 function prjClose(){ PV.NP = null; shClose(); }
 
 /* A new project: what it is, where, and when. The rest comes ready from the template. */
@@ -136,7 +136,7 @@ function npDraw(){
     + '<div class="pj-geo">' + [[t('التوقيت'), tzName(g[0])], [t('العملة'), curName(g[1])], [t('الإجازة'), dowNames(g[3])], [t('القياس'), t(g[4] === 'ft' ? 'قدم' : 'متر')]].map(function(x){ return '<span><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></span>'; }).join('') + '</div>'
     + '<div class="field"><label for="np_zones">' + esc(t('المناطق')) + '</label><input id="np_zones" dir="auto" value="' + esc(N.zones || base.zones.map(function(z){ return t(z); }).join('، ')) + '"></div>'
     + '<h3>' + esc(t('كم نقطة في كل منطقة')) + '</h3><div class="pj-mix">' + Object.keys(base.types).map(function(k){ return '<label><span>' + esc(base.types[k].i) + ' ' + esc(t(base.types[k].l)) + '</span><input type="number" min="0" inputmode="numeric" data-npn="' + esc(k) + '" value="' + esc(N.mix[k] || '') + '" placeholder="' + nm(0) + '"></label>'; }).join('') + '</div>';
-  shBox('مشروع جديد', tpl + more, (base ? btn('أنشئ المشروع', 'btn-primary', ' data-prj="make"') : '') + btn('إلغاء', 'btn-quiet', ' data-prj="close"'));
+  shBox('مشروع جديد', ordBrief(N) + tpl + more, (base ? btn('أنشئ المشروع', 'btn-primary', ' data-prj="make"') : '') + btn('إلغاء', 'btn-quiet', ' data-prj="close"'));
 }
 function curLong(c){ try { return new Intl.DisplayNames([LANG], { type:'currency' }).of(c) || c; } catch (e){ return c; } }
 function dowNames(L){ return L.map(function(d){ return new Date(Date.UTC(2027, 0, 3 + d)).toLocaleDateString(locOf(), { weekday:'long', timeZone:'UTC' }); }).join(LANG === 'en' ? ', ' : '، '); }
@@ -146,6 +146,7 @@ function npMake(){
   npKeep(); var N = PV.NP, b = npBase(), nmv = N.name.trim(), at = Date.now(), me = STATE.meta.name || ''; if (!nmv){ toast(t('اكتب اسم المشروع')); var e = document.getElementById('np_name'); if (e) e.focus(); return; }
   if (!N.start || !N.end || N.end <= N.start){ toast(t('موعد النهاية بعد البداية')); return; }
   var id = 'p' + at.toString(36), P = Object.assign(b, { id:id, name:nmv, client:N.client.trim(), geo:N.geo, start:N.start, end:N.end, budget:cfgN(N.budget), warranty:12, code:'P' + at.toString(36).slice(-3).toUpperCase(), status:'live', closed:'', team:prjCloudScoped() ? [prjCloudUid()] : [], lang:LANG, at:at, by:me, zones:splitL(N.zones).length ? splitL(N.zones) : b.zones }), L = [];
+  if (N.order){ P.order = N.order; P.brief = N.brief; }
   P.contractor = PV.PRJ.contractor || ''; P.zones.forEach(function(z){ Object.keys(P.types).forEach(function(ty){ for (var i = 0; i < Math.min(2000, N.mix[ty] || 0); i++) L.push({ zone:z, type:ty }); }); });
   var seq = {}; L.forEach(function(x){ var q = seq[x.type] = (seq[x.type] || 0) + 1; x.id = P.code + '-' + ptCode(P, x.type) + '-' + ('000' + q).slice(-4); x.name = t(x.type) + ' ' + nm(q); x.sign = String(q); });
   prjCreate(P, L).then(function(){ prjsMap()[id] = P; prjRememberIndex(); shClose(); prjSwitch(id, 'prj'); }).catch(function(err){ softErr('إنشاء مشروع', err, 'لم يُنشأ المشروع، أعد المحاولة'); });
@@ -157,7 +158,7 @@ function prjCreate(P, sites){
 }
 /* What a finished project teaches the next one: its real kits, questions, challenges and lessons. */
 function prjReuse(){
-  var P = JSON.parse(JSON.stringify(PV.PRJ)), K = {}, N = {}; ['id', 'name', 'client', 'start', 'end', 'budget', 'sum', 'stage', 'closed', 'closedAt', 'team', '_at', '_by', 'at', 'by', 'code', 'classic', 'gone'].forEach(function(k){ delete P[k]; }); if (!prjGen()) return tplBuild('blank');
+  var P = JSON.parse(JSON.stringify(PV.PRJ)), K = {}, N = {}; ['id', 'name', 'client', 'start', 'end', 'budget', 'sum', 'stage', 'closed', 'closedAt', 'order', 'brief', 'team', '_at', '_by', 'at', 'by', 'code', 'classic', 'gone'].forEach(function(k){ delete P[k]; }); if (!prjGen()) return tplBuild('blank');
   (STATE.sites || []).forEach(function(s){ var i = STATE.inss[s.id]; if (!i || !i.approved || !i.parts) return; N[s.type] = (N[s.type] || 0) + 1; var k = K[s.type] = K[s.type] || {}; Object.keys(i.parts).forEach(function(c){ k[c] = (k[c] || 0) + cfgN(i.parts[c]); }); });
   Object.keys(K).forEach(function(ty){ var o = {}; Object.keys(K[ty]).forEach(function(c){ var m = K[ty][c] / N[ty]; if (m >= .5) o[c] = Math.round(m); }); if (Object.keys(o).length) P.kits[ty] = o; });
   P.rules = (P.rules || []).map(function(r){ return r.per ? Object.assign({}, r, { off:0 }) : r; }); var C = {}; Object.keys(STATE.recs || {}).forEach(function(k){ (STATE.recs[k].chalCats || []).forEach(function(c){ C[c] = (C[c] || 0) + 1; }); }); P.cc = (P.cc || PV.TPL_CC).slice().sort(function(a, b){ return (C[b.k] || 0) - (C[a.k] || 0); });
@@ -261,7 +262,7 @@ function prjClick(e){
     else if (v === 'read'){ PV.PP_TXT = (document.getElementById('ppPaste') || {}).value || ''; PV.PP_READ = ppRead(PV.PP_TXT); render(1); }
     else if (v === 'addp'){ var k = ppAdd((PV.PP_READ || { ok:[] }).ok); PV.PP_TXT = ''; PV.PP_READ = null; toast(t('أُضيفت') + ' ' + nPts(k)); render(1); }
     else if (v === 'addn'){ var A = []; Array.prototype.forEach.call(document.querySelectorAll('[data-ppn]'), function(el){ var w = el.getAttribute('data-ppn').split('|'); for (var h = 0; h < Math.min(2000, Math.floor(cfgN(el.value))); h++) A.push({ zone:w[0], type:w[1] }); }); if (!A.length){ toast(t('اكتب العدد')); return true; } toast(t('أُضيفت') + ' ' + nPts(ppAdd(A))); render(1); }
-    else if (v === 'closeprj') evClose(); else if (v === 'reopen'){ if (prjSave({ closed:'', closedAt:0 }, 'إعادة فتح')) render(1); }
+    else if (v === 'ordres') ordSave(); else if (v === 'closeprj') evClose(); else if (v === 'reopen'){ if (prjSave({ closed:'', closedAt:0 }, 'إعادة فتح')) render(1); }
     return true; }
   return false;
 }
