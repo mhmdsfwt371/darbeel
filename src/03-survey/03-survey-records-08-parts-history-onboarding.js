@@ -123,7 +123,7 @@ function tourPages(){
 }
 
 function tourMaybe(){
-  if (!PV.FB_CFG.apiKey) return;   /* the open demo starts on the work; the tour stays behind its button */
+  if (!PV.FB_CFG.apiKey || !prjGen()) return;   /* the open demo starts on the work, and a new copy on its first project; the tour stays behind its button */
   try { if (lsGet('drb14.tour') === (myUid() || '1')) return; } catch (e){ return; }
   if (!tourPages().length) return;
   TOUR.i = 0; TOUR.open = true;

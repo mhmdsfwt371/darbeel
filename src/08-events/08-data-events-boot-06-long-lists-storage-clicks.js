@@ -317,6 +317,7 @@ function enterShell(){
   }
   document.getElementById('app').style.display = '';
   lsSet('drb14.session', '1');
+  setTimeout(function(){ if (typeof prjWelcome === 'function') prjWelcome(); }, 1600);
 
   var sp = null; try { sp = JSON.parse(lsGet('drb14.page') || 'null'); } catch (e){ LS_ERR = e; }
   if (BOOT_GUARD.crashes){

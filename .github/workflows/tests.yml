@@ -34,5 +34,6 @@ jobs:
         run: firebase emulators:exec --only firestore,auth --project demo-darbeel-release-gate --config firebase.e2e-test.json "node tests/app-cloud.e2e.cjs ."
       - if: matrix.part == 'demo and build'
         run: |
-          node --test tests/project-index-scope.test.cjs tests/strict-commercial-readiness.test.cjs tests/finance.test.cjs tests/order-files.test.cjs tests/order-link.test.cjs
+          node --test tests/project-index-scope.test.cjs tests/strict-commercial-readiness.test.cjs tests/finance.test.cjs tests/order-files.test.cjs tests/order-link.test.cjs tests/handover.test.cjs
           npm install --no-audit --no-fund --silent && node scripts/build.mjs --check
+          echo '{"company":"Invented","firebase":{"apiKey":"demo","authDomain":"demo.example.com","projectId":"demo-kit","appId":"demo"}}' > ../kit.json && node scripts/handover.mjs ../kit ../kit.json

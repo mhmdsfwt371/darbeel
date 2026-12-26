@@ -75,7 +75,7 @@ function execT1(x){ return /^(السدرة|مواقع التوجيه|ميزاف|
 function execT2(x){ var n = String(x.name || '');
   if (execT1(x) === 'مراكز توجيه'){ if (x.zone === 'السدرة' || /السدرة|السدرة/.test(n)) return 'السدرة'; if (x.zone === 'الترددية' || /النخيل/.test(n)) return 'النخيل';
     if (x.zone === 'ميزاف') return 'الساحل 1'; if (x.zone === 'مواقع التوجيه') return 'الساحل 2'; return ''; }
-  return x.zone === 'البساتين' ? 'البساتين' : x.zone === 'التلال' ? 'التلال' : /مزدلف/.test(x.zone || '') ? 'المروج' : ''; }
+  return x.zone === 'البساتين' ? 'البساتين' : x.zone === 'التلال' ? 'التلال' : x.zone === 'المروج' ? 'المروج' : ''; }
 
 function execT3(x){ var n = String(x.name || ''), ty = String(x.type || '');
   if (execT1(x) === 'مراكز توجيه') return (ty === 'LPR' || /LPR/i.test(n)) ? 'كاميرات الحافلات' : 'كاميرات البث';
